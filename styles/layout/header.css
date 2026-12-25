@@ -546,7 +546,11 @@
    Mobile Detail Page Header & Scroll Reveal
    ========================================================================== */
 
-.header-mobile-tool-title {
+.header-mobile-tool-title,
+.header-mobile-page-title,
+.mobile-back-button,
+.mobile-theme-toggle,
+.mobile-tool-more {
   display: none;
 }
 
@@ -561,50 +565,65 @@
 }
 
 @media (max-width: 640px) {
-  /* Detail Page Header on Mobile: Transparent & Compact */
+  /* Native Mobile Tool Detail Top Bar */
   .site-header.header-detail-mobile {
-    background: transparent !important;
+    background: color-mix(in srgb, var(--bg) 93%, transparent) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    padding-top: env(safe-area-inset-top, 0px);
     box-shadow: none !important;
   }
 
   .site-header.header-detail-mobile .header-inner {
-    height: 50px;
-    padding-inline: max(10px, env(safe-area-inset-left, 0px))
-      max(10px, env(safe-area-inset-right, 0px));
-    gap: 6px;
+    height: 54px;
+    padding-inline: max(12px, env(safe-area-inset-left, 0px))
+      max(12px, env(safe-area-inset-right, 0px));
+    gap: 8px;
   }
 
   .site-header.header-detail-mobile .header-menu {
-    inset: 50px 0 0 0;
-    top: 50px;
-    height: calc(100dvh - 50px);
+    inset: 54px 0 0 0;
+    top: 54px;
+    height: calc(100dvh - 54px);
   }
 
-  /* Shrink logo and hide wordmark on mobile detail page */
-  .header-detail-mobile .ramupod-logo-mark {
-    padding: 2px 4px;
-    transform: scale(0.78);
-    transform-origin: left center;
+  /* Replace desktop logo with native mobile Back button on tool pages */
+  .header-detail-mobile .workspace-brand {
+    display: none;
   }
 
-  .header-detail-mobile .brand-wordmark {
-    display: none !important;
+  .header-detail-mobile .mobile-back-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
   }
 
-  /* Center title in mobile header */
+  .header-detail-mobile .mobile-back-button:active {
+    transform: scale(0.92);
+    background: var(--control-hover-bg);
+  }
+
+  /* Center title in mobile tool header */
   .header-detail-mobile .header-mobile-tool-title {
     display: flex;
     flex: 1;
     min-width: 0;
     align-items: center;
     justify-content: center;
-    padding: 0 6px;
+    padding: 0 4px;
   }
 
   .header-detail-mobile .header-mobile-tool-title span {
-    font-size: 14px;
-    font-weight: 650;
-    letter-spacing: -0.3px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
     color: var(--text);
     margin: 0;
     overflow: hidden;
@@ -613,40 +632,44 @@
     text-align: center;
   }
 
-  /* Right Action Wrapper on mobile detail page */
+  /* Clean 2-button right action group: Favorite + More Sheet */
   .header-detail-mobile .header-actions-wrapper {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 9999px;
-    padding: 2px;
-    box-shadow: 0 1px 4px color-mix(in srgb, var(--ink) 6%, transparent);
-    backdrop-filter: blur(8px);
+    gap: 6px;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    box-shadow: none;
+    backdrop-filter: none;
   }
 
-  /* Keep Settings accessible inside the mobile drawer on tool pages to free top-bar touch space */
-  .header-detail-mobile .settings-button {
-    display: none;
+  .header-detail-mobile .settings-button,
+  .header-detail-mobile .header-search-trigger,
+  .header-detail-mobile .mobile-menu {
+    display: none !important;
   }
 
-  .header-detail-mobile .header-actions-wrapper .icon-button,
-  .header-detail-mobile .header-actions-wrapper .header-search-trigger,
-  .header-detail-mobile .header-actions-wrapper .favorite-button,
-  .header-detail-mobile .header-actions-wrapper .mobile-menu {
+  .header-detail-mobile .mobile-tool-more,
+  .header-detail-mobile .favorite-button {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
     position: relative;
     width: 38px;
     height: 38px;
     min-width: 38px;
-    border: none;
-    background: transparent;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
     border-radius: 9999px;
     padding: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--muted);
+    color: var(--text);
+  }
+
+  .header-detail-mobile .favorite-button.is-favorite {
+    background: var(--palette-lime);
+    border-color: var(--ink);
+    color: var(--ink);
   }
 
   .header-detail-mobile .header-actions-wrapper :is(button, a)::after {
@@ -655,22 +678,8 @@
     inset: -3px;
   }
 
-  .header-detail-mobile .header-actions-wrapper .header-search-trigger:hover {
-    background: var(--palette-lime);
-    color: var(--ink);
-    box-shadow: inset 0 0 0 1px var(--ink);
-  }
-
-  /* Scroll Hide Header Animation */
-  .site-header {
-    transition:
-      transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-      opacity 0.2s ease;
-  }
-
-  .site-header.header-hidden {
-    transform: translateY(-100%);
-    opacity: 0;
-    pointer-events: none;
+  .header-detail-mobile .mobile-tool-more:active,
+  .header-detail-mobile .favorite-button:active {
+    transform: scale(0.92);
   }
 }

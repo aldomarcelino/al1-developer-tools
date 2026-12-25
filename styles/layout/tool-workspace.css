@@ -178,18 +178,18 @@
 
   .site-header.header-focus .header-inner {
     display: flex;
-    height: 50px;
-    padding: 0 10px;
-    gap: 6px;
+    height: 54px;
+    padding: 0 12px;
+    gap: 8px;
     background: transparent;
   }
 
   .site-header.header-focus[data-scrolled] .header-inner {
-    background: var(--bg);
+    background: transparent;
   }
 
   .site-header.header-focus[data-detached="true"] .header-inner {
-    padding-inline: 10px;
+    padding-inline: 12px;
     width: 100%;
     border-radius: 0;
     transform: none;
@@ -198,8 +198,8 @@
     background: transparent;
   }
 
-  .header-detail-mobile .ramupod-logo-mark {
-    transform: none;
+  .site-header.header-focus .workspace-brand {
+    display: none;
   }
 
   .header-focus .header-actions {
@@ -210,25 +210,11 @@
   .header-focus .header-actions-wrapper {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
+    gap: 6px;
   }
 
   .header-focus .header-end-icons {
     display: contents;
-  }
-
-  .header-focus .mobile-menu {
-    display: inline-flex;
-  }
-
-  .header-focus .header-search-trigger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    min-height: 38px;
-    height: 38px;
-    padding: 0;
   }
 
   .workspace-focused .workspace-page .workspace-heading {
@@ -246,7 +232,7 @@
   }
 
   .workspace-focused .json-formatter .editor-layout {
-    height: clamp(360px, calc(100dvh - 350px), 680px);
+    height: clamp(360px, calc(100dvh - 285px), 640px);
   }
 
   .workspace-focused .json-formatter .editor-pane.mobile-active {

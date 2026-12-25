@@ -7,6 +7,7 @@ import { ToolIcon } from "@/components/cummon/tool-icon";
 import { Accordion } from "@/components/ui/accordion";
 import { ActionButton } from "@/components/ui/action-button";
 import { DropArea } from "@/components/ui/drop-area";
+import { ModalDialog } from "@/components/ui/modal-dialog";
 import { availableTools, toolCopy } from "@/config/tools";
 import { prepareToolFile } from "@/lib/browser/tool-file-handoff";
 import { formatBytes } from "@/lib/format/file-size";
@@ -102,6 +103,7 @@ export function SmartFileDrop({
   const router = useRouter();
   const [selection, setSelection] = useState<{ files: File[]; index: number }>();
   const [closing, setClosing] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [highlightRun, setHighlightRun] = useState<number | null>(null);
   const results = useRef<HTMLHeadingElement>(null);
   const hero = useRef<HTMLElement>(null);
@@ -129,6 +131,14 @@ export function SmartFileDrop({
     },
     [highlightUploadButton]
   );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 640px)");
+    const sync = () => setIsMobileViewport(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     if (!file) return;
@@ -296,6 +306,59 @@ export function SmartFileDrop({
     );
   }
 
+  const resultsInner =
+    file && route ? (
+      <>
+        {selection && selection.files.length > 1 ? (
+          <ul className={styles.files} aria-label={copy.droppedFiles}>
+            {selection.files.map((item, index) => (
+              <li key={index}>
+                <ActionButton
+                  size="sm"
+                  variant="secondary"
+                  aria-pressed={selection.index === index}
+                  onClick={() => setSelection({ files: selection.files, index })}
+                >
+                  {item.name || copy.unnamedFile}
+                </ActionButton>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <div className={styles.resultsBody}>
+          <FilePreview
+            file={file}
+            name={file.name || copy.unnamedFile}
+            typeLabel={fileTypeLabel(
+              file,
+              route.kind,
+              copy.genericFileType,
+              route.detectedMime
+            )}
+          />
+          <div className={styles.recommendations}>
+            {actions.length > 0 &&
+              actionList(actions.slice(0, featuredActionCount), file)}
+            {actions.length > featuredActionCount && (
+              <Accordion
+                key={`${file.name}:${selection?.index}`}
+                variant="inline"
+                title={`${copy.moreActions} (${actions.length - featuredActionCount})`}
+              >
+                {actionList(actions.slice(featuredActionCount), file)}
+              </Accordion>
+            )}
+            {actions.length === 0 && (
+              <p className={styles.note}>{copy.noCompatibleTools}</p>
+            )}
+            {actions.length > 0 && !route.kind && (
+              <p className={styles.note}>{copy.genericActionsNote}</p>
+            )}
+          </div>
+        </div>
+      </>
+    ) : null;
+
   return (
     <>
       <section
@@ -341,6 +404,33 @@ export function SmartFileDrop({
               >
                 <Upload size={19} aria-hidden="true" />
               </ActionButton>
+              <button
+                type="button"
+                className={heroStyles.mobileUploadBar}
+                onClick={() => {
+                  highlightUploadButton();
+                  pickerInput.current?.click();
+                }}
+              >
+                <span className={heroStyles.mobileUploadIcon} aria-hidden="true">
+                  <Upload size={16} />
+                </span>
+                <span className={heroStyles.mobileUploadCopy}>
+                  <strong>
+                    {locale === "id" ? "Pilih file atau foto" : "Pick a file or photo"}
+                  </strong>
+                  <small>
+                    {locale === "id"
+                      ? "Deteksi otomatis alat yang cocok"
+                      : "Auto-match the right tool"}
+                  </small>
+                </span>
+                <ArrowUpRight
+                  size={16}
+                  className={heroStyles.mobileUploadArrow}
+                  aria-hidden="true"
+                />
+              </button>
             </div>
           }
         >
@@ -348,7 +438,21 @@ export function SmartFileDrop({
         </DropArea>
         {artwork}
       </section>
-      {file && route ? (
+      {file && route && isMobileViewport ? (
+        <ModalDialog
+          open
+          onClose={finishClosing}
+          title={copy.chooseAction}
+          eyebrow={
+            selection && selection.files.length > 1
+              ? `${selection.files.length} ${locale === "id" ? "file" : "files"}`
+              : fileTypeLabel(file, route.kind, copy.genericFileType, route.detectedMime)
+          }
+        >
+          {resultsInner}
+        </ModalDialog>
+      ) : null}
+      {file && route && !isMobileViewport ? (
         <div
           className={`page-width ${styles.resultsWrapper}`}
           data-closing={closing}
@@ -372,53 +476,7 @@ export function SmartFileDrop({
                   <X size={18} aria-hidden="true" />
                 </ActionButton>
               </div>
-              {selection && selection.files.length > 1 ? (
-                <ul className={styles.files} aria-label={copy.droppedFiles}>
-                  {selection.files.map((item, index) => (
-                    <li key={index}>
-                      <ActionButton
-                        size="sm"
-                        variant="secondary"
-                        aria-pressed={selection.index === index}
-                        onClick={() => setSelection({ files: selection.files, index })}
-                      >
-                        {item.name || copy.unnamedFile}
-                      </ActionButton>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              <div className={styles.resultsBody}>
-                <FilePreview
-                  file={file}
-                  name={file.name || copy.unnamedFile}
-                  typeLabel={fileTypeLabel(
-                    file,
-                    route.kind,
-                    copy.genericFileType,
-                    route.detectedMime
-                  )}
-                />
-                <div className={styles.recommendations}>
-                  {actions.length > 0 &&
-                    actionList(actions.slice(0, featuredActionCount), file)}
-                  {actions.length > featuredActionCount && (
-                    <Accordion
-                      key={`${file.name}:${selection?.index}`}
-                      variant="inline"
-                      title={`${copy.moreActions} (${actions.length - featuredActionCount})`}
-                    >
-                      {actionList(actions.slice(featuredActionCount), file)}
-                    </Accordion>
-                  )}
-                  {actions.length === 0 && (
-                    <p className={styles.note}>{copy.noCompatibleTools}</p>
-                  )}
-                  {actions.length > 0 && !route.kind && (
-                    <p className={styles.note}>{copy.genericActionsNote}</p>
-                  )}
-                </div>
-              </div>
+              {resultsInner}
             </section>
           </div>
         </div>

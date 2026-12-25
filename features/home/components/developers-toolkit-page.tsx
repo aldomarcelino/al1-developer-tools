@@ -17,6 +17,7 @@ import {
 import { toolCopy, tools, type Tool } from "@/config/tools";
 import type { Locale } from "@/lib/i18n/config";
 import { applyAudienceCopy, type AudienceDictionary } from "../lib/audience-mapper";
+import { MobilePersonaSwitcher, MobileToolkitGroupFilter } from "./mobile-toolkit-nav";
 import styles from "../developers-toolkit.module.css";
 
 const copy = {
@@ -120,6 +121,11 @@ export function DevelopersToolkitPage({
 
   return (
     <div className={`page-width ${styles.page}`}>
+      <MobilePersonaSwitcher
+        currentSlug={audience.slug}
+        audiences={audiences}
+        locale={locale}
+      />
       <Link href="/#toolkits" className={styles.back}>
         <ArrowLeft size={15} />
         {c.allToolkits}
@@ -188,49 +194,66 @@ export function DevelopersToolkitPage({
           </nav>
         </div>
 
-        <div className={styles.matrixGrid}>
-          {c.columns.map((col) => {
-            const colTools = col.slugs.flatMap((slug) => {
-              const found = toolMap.get(slug);
-              return found ? [found] : [];
-            });
-            return (
-              <article key={col.tag} id={`dev-${col.tag}`} className={styles.matrixCol}>
-                <div className={styles.colHeader}>
-                  <span className={styles.colTag}>
-                    <col.icon size={16} aria-hidden="true" />
-                    {col.tag}
-                  </span>
-                  <h3 className={styles.colTitle}>{col.title}</h3>
-                  <p className={styles.colDesc}>{col.desc}</p>
-                </div>
+        <MobileToolkitGroupFilter
+          accent="green"
+          locale={locale}
+          ariaLabel={c.matrixTitle}
+          groups={c.columns.map((col, index) => ({
+            slot: String(index),
+            label: col.title,
+            anchorId: `dev-${col.tag}`,
+            count: col.slugs.filter((slug) => toolMap.has(slug)).length,
+          }))}
+        >
+          <div className={styles.matrixGrid}>
+            {c.columns.map((col, index) => {
+              const colTools = col.slugs.flatMap((slug) => {
+                const found = toolMap.get(slug);
+                return found ? [found] : [];
+              });
+              return (
+                <article
+                  key={col.tag}
+                  id={`dev-${col.tag}`}
+                  data-group-slot={String(index)}
+                  className={styles.matrixCol}
+                >
+                  <div className={styles.colHeader}>
+                    <span className={styles.colTag}>
+                      <col.icon size={16} aria-hidden="true" />
+                      {col.tag}
+                    </span>
+                    <h3 className={styles.colTitle}>{col.title}</h3>
+                    <p className={styles.colDesc}>{col.desc}</p>
+                  </div>
 
-                <div className={styles.toolList}>
-                  {colTools.map((tool) => {
-                    const localized = toolCopy(tool, locale);
-                    return (
-                      <Link
-                        key={tool.slug}
-                        href={`/tools/${tool.slug}`}
-                        className={styles.toolRow}
-                      >
-                        <div className={styles.toolRowLeft}>
-                          <span className={styles.toolRowIcon}>
-                            <ToolIcon name={tool.icon} size={15} />
-                          </span>
-                          <span style={{ fontSize: 13, fontWeight: 700 }}>
-                            {localized.name}
-                          </span>
-                        </div>
-                        <ArrowRight size={14} />
-                      </Link>
-                    );
-                  })}
-                </div>
-              </article>
-            );
-          })}
-        </div>
+                  <div className={styles.toolList}>
+                    {colTools.map((tool) => {
+                      const localized = toolCopy(tool, locale);
+                      return (
+                        <Link
+                          key={tool.slug}
+                          href={`/tools/${tool.slug}`}
+                          className={styles.toolRow}
+                        >
+                          <div className={styles.toolRowLeft}>
+                            <span className={styles.toolRowIcon}>
+                              <ToolIcon name={tool.icon} size={15} />
+                            </span>
+                            <span style={{ fontSize: 13, fontWeight: 700 }}>
+                              {localized.name}
+                            </span>
+                          </div>
+                          <ArrowRight size={14} />
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </MobileToolkitGroupFilter>
       </section>
 
       {/* Debugging Pipelines */}

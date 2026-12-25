@@ -122,6 +122,10 @@
   box-shadow: 0 3px 9px color-mix(in srgb, var(--ink) 24%, transparent);
 }
 
+.mobileUploadBar {
+  display: none;
+}
+
 .intro:focus-within .dropMessage,
 .intro[data-dragging="true"] .dropMessage {
   opacity: 1;
@@ -598,6 +602,164 @@
 
   .artScene {
     width: min(84%, 60vw, 350px);
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    order: 1;
+    padding-block: 10px 8px;
+    gap: 0;
+  }
+
+  .art {
+    display: none;
+  }
+
+  .intro {
+    padding: 18px 16px 14px;
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .heroContent {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .heroContent h1 {
+    display: block;
+    font-size: clamp(27px, 7.6vw, 34px);
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+    color: var(--text);
+    -webkit-text-stroke: 0;
+  }
+
+  .headlineAccent {
+    display: inline;
+    color: var(--green-dark);
+    -webkit-text-stroke: 0;
+  }
+
+  :global(:root[data-theme="dark"]) .headlineAccent {
+    color: var(--palette-lime);
+  }
+
+  .summary {
+    margin-top: 8px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    max-width: none;
+  }
+
+  .heroLinks {
+    display: flex;
+    flex-direction: column;
+    contain: none;
+    gap: 8px;
+    margin-top: 14px;
+    width: 100%;
+  }
+
+  .heroLinks :global(.button) {
+    display: none;
+  }
+
+  .heroLinks .searchTrigger {
+    width: 100%;
+    flex: none;
+    min-height: 46px;
+    padding-inline: 14px;
+    border-radius: var(--radius-control);
+    border-color: var(--outline);
+    background: var(--surface-inset);
+    color: var(--muted);
+    justify-content: flex-start;
+  }
+
+  .heroLinks .searchTrigger:active {
+    transform: scale(0.985);
+    background: var(--control-hover-bg);
+  }
+
+  .heroNote {
+    margin-top: 10px;
+    font-size: 11.5px;
+  }
+
+  .dropCue {
+    display: block;
+    margin-block-start: 12px;
+    padding-block-start: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .dropCue::before,
+  .dropCue::after,
+  .dropMessage,
+  .dropPicker:global(.action-button) {
+    display: none;
+  }
+
+  .mobileUploadBar {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    min-height: 52px;
+    padding: 8px 12px 8px 9px;
+    border-radius: var(--radius-control);
+    border: 1px dashed var(--border-strong);
+    background: color-mix(in srgb, var(--palette-green) 11%, var(--surface));
+    color: var(--text);
+    text-align: left;
+    transition:
+      transform 120ms ease,
+      background-color 140ms ease;
+  }
+
+  .mobileUploadBar:active {
+    transform: scale(0.985);
+    background: color-mix(in srgb, var(--palette-green) 22%, var(--surface));
+  }
+
+  .mobileUploadIcon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border-radius: 9px;
+    border: 1px solid var(--ink);
+    background: var(--palette-green);
+    color: var(--ink);
+  }
+
+  .mobileUploadCopy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+    gap: 1px;
+  }
+
+  .mobileUploadCopy strong {
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.2;
+  }
+
+  .mobileUploadCopy small {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.25;
+  }
+
+  .mobileUploadArrow {
+    flex: none;
+    color: var(--muted);
   }
 }
 

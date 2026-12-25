@@ -1,3 +1,12 @@
+.pillarsSection {
+  min-width: 0;
+}
+
+.pillarsMobileHeader,
+.carouselDots {
+  display: none;
+}
+
 .pillars {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -603,6 +612,14 @@
   color: var(--muted);
 }
 
+.mobilePrivacyToggle {
+  display: none;
+}
+
+.mobilePrivacyChevron {
+  transition: transform 180ms ease;
+}
+
 .privacyDetails {
   margin-top: 14px;
 }
@@ -617,7 +634,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px 14px;
-  margin-top: 9px;
+  margin: 9px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 .privacyDetails a {
@@ -649,14 +668,295 @@
 }
 
 @media (max-width: 640px) {
-  .pillars,
+  .pillarsSection {
+    order: 3;
+    padding-bottom: 20px;
+  }
+
+  .pillarsMobileHeader {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .pillarsMobileHeader h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    color: var(--text);
+  }
+
+  .pillarsMobileHeader span {
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--muted);
+  }
+
+  .pillars {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    padding: 2px 12px 10px;
+    margin-inline: -12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 12px;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
+  }
+
+  .pillars::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pillar {
+    flex: 0 0 84%;
+    scroll-snap-align: start;
+    padding: 14px 14px 16px;
+    border-radius: 20px;
+  }
+
+  .pillar:active {
+    transform: scale(0.98);
+  }
+
+  .pillarArt {
+    height: auto;
+    min-height: 158px;
+    overflow: visible;
+    padding: 2px 3px 5px 0;
+    margin-bottom: 12px;
+  }
+
+  .previewWindow {
+    width: 100%;
+    max-width: 272px;
+  }
+
+  .plannerPreviewBody {
+    gap: 7px;
+    padding: 8px;
+  }
+
+  .plannerPreviewProgress {
+    padding: 7px 8px;
+  }
+
+  .plannerPreviewProgress strong {
+    font-size: 24px;
+  }
+
+  .plannerPreviewRoadmap {
+    min-height: 92px;
+    gap: 7px;
+  }
+
+  .compressionStage {
+    height: 80px;
+  }
+
+  .codePreview pre {
+    padding: 4px 10px;
+    font-size: 9px;
+    line-height: 1.5;
+    overflow-x: auto;
+  }
+
+  .pillarHeading h2 {
+    font-size: 18px;
+  }
+
+  .pillar p {
+    margin-top: 6px;
+    font-size: 12.5px;
+    line-height: 1.48;
+  }
+
+  .carouselDots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    margin-top: 2px;
+  }
+
+  .carouselDot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .carouselDot > span {
+    display: block;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--border-strong);
+    transition:
+      width 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .carouselDot[aria-current="true"] > span {
+    width: 24px;
+    background: var(--palette-lime);
+    border-color: var(--ink);
+  }
+
+  .directory {
+    order: 5;
+    margin-block: 10px 16px;
+    padding-block: 28px 32px;
+  }
+
+  .directoryHeading {
+    margin-bottom: 16px;
+  }
+
+  .directoryHeading h2 {
+    font-size: 26px;
+    letter-spacing: -0.045em;
+  }
+
+  .directoryHeading p {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+
   .categoryGrid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .categoryGrid li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .categoryLink {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    row-gap: 10px;
+    column-gap: 8px;
+    min-height: 82px;
+    padding: 11px 12px;
+    border-radius: 16px;
+  }
+
+  .categoryLink:active {
+    transform: scale(0.97);
+    background: var(--control-hover-bg);
+  }
+
+  .categoryIcon {
+    grid-column: 1;
+    grid-row: 1;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .categoryCount {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    align-self: start;
+  }
+
+  .categoryLabel {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 14px;
+    line-height: 1.2;
+  }
+
+  .categoryLink > svg {
+    display: none;
+  }
+
+  .categoryGrid li:last-child:nth-child(odd) .categoryLink {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto;
+    min-height: 58px;
+  }
+
+  .categoryGrid li:last-child:nth-child(odd) .categoryLabel {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .categoryGrid li:last-child:nth-child(odd) .categoryCount {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .categoryGrid li:last-child:nth-child(odd) .categoryLink > svg {
+    display: block;
+    grid-column: 4;
+    grid-row: 1;
+  }
+
+  .mobilePrivacyToggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 10px;
+    min-height: 32px;
+    padding: 4px 10px;
+    border-radius: var(--radius-button);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-inset);
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .mobilePrivacyToggle:active {
+    transform: scale(0.96);
+  }
+
+  .mobilePrivacyToggle[aria-expanded="true"] .mobilePrivacyChevron {
+    transform: rotate(180deg);
+  }
+
+  .privacyDetails[data-mobile-open="false"] {
+    display: none;
+  }
+
+  .privacyDetails[data-mobile-open="true"] {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .privacyTools {
+    gap: 6px;
+    margin: 8px 0;
+  }
+
+  .privacyTools a {
+    min-height: 36px;
+    padding: 5px 11px;
+    border-radius: var(--radius-button);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-inset);
+    text-decoration: none;
+    font-size: 11.5px;
   }
 }
 
-@media (pointer: coarse) {
+@media (pointer: coarse) and (min-width: 641px) {
   .privacyTools a {
     min-height: 44px;
   }
@@ -697,6 +997,13 @@
   min-height: 96px;
   align-content: center;
   padding: 12px;
+}
+
+@media (max-width: 640px) {
+  .recorderStage {
+    min-height: 86px;
+    padding: 10px;
+  }
 }
 
 .recorderTimeline {

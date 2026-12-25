@@ -435,3 +435,187 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+@media (max-width: 640px) {
+  .page {
+    padding-block: 8px 28px;
+    gap: 22px;
+  }
+
+  .back {
+    display: none;
+  }
+
+  .workbenchHero {
+    min-block-size: auto;
+    padding: 18px 15px 16px;
+    gap: 16px;
+    border-radius: 20px;
+  }
+
+  .kicker {
+    padding: 4px 10px;
+    font-size: 11px;
+  }
+
+  .heroTitle {
+    max-width: none;
+    margin-top: 10px;
+    font-size: clamp(26px, 7.6vw, 34px);
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+  }
+
+  .heroLead {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .heroActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .primaryBtn,
+  .secondaryBtn {
+    width: 100%;
+    justify-content: center;
+    padding: 10px 12px;
+    min-height: 44px;
+    font-size: 12.5px;
+    text-align: center;
+  }
+
+  .terminalCard {
+    padding: 11px;
+    gap: 8px;
+    border-radius: 14px;
+  }
+
+  .terminalDots {
+    padding-bottom: 7px;
+  }
+
+  .terminalCmdList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .terminalCmd {
+    align-items: flex-start;
+    padding: 9px 9px;
+    font-size: 11px;
+  }
+
+  .terminalCmd > svg {
+    display: none;
+  }
+
+  .cmdDescription {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  .sectionHead {
+    margin-bottom: 12px;
+  }
+
+  .sectionTitle {
+    font-size: 20px;
+    letter-spacing: -0.035em;
+  }
+
+  .groupNav {
+    display: none;
+  }
+
+  .matrixCol {
+    padding: 14px;
+    gap: 12px;
+    border-radius: 20px;
+  }
+
+  .colTitle {
+    font-size: 16.5px;
+  }
+
+  .colDesc {
+    font-size: 12.5px;
+  }
+
+  .toolList {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+
+  .toolRow {
+    min-height: 48px;
+    padding: 8px 11px;
+    border-radius: 11px;
+  }
+
+  .toolRow:active {
+    transform: scale(0.985);
+    background: var(--control-hover-bg);
+  }
+
+  .pipelinesGrid {
+    display: flex;
+    gap: 12px;
+    padding: 2px 12px 6px;
+    margin-inline: -12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 12px;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .pipelinesGrid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pipelineCard {
+    flex: 0 0 86%;
+    scroll-snap-align: start;
+    padding: 16px;
+    border-radius: 18px;
+    gap: 12px;
+  }
+
+  .pipelineCard h3 {
+    font-size: 15.5px;
+  }
+
+  .pipelinePill {
+    min-height: 38px;
+    padding: 5px 11px;
+  }
+
+  .other {
+    padding-top: 14px;
+    gap: 10px;
+  }
+
+  .otherLinks {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .otherLinks::-webkit-scrollbar {
+    display: none;
+  }
+
+  .otherLinkPill {
+    flex: none;
+    min-height: 40px;
+    white-space: nowrap;
+  }
+}

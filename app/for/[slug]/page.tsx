@@ -5,11 +5,13 @@ import { CreatorsToolkitPage } from "@/features/home/components/creators-toolkit
 import { DevelopersToolkitPage } from "@/features/home/components/developers-toolkit-page";
 import { JobSeekersToolkitPage } from "@/features/home/components/job-seekers-toolkit-page";
 import { StudentToolkitPage } from "@/features/home/components/student-toolkit-page";
+import { AudienceStructuredData } from "@/components/cummon/structured-data";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { loadNamespace } from "@/lib/i18n/dictionaries";
 import { I18nNamespaces } from "@/lib/i18n/scope";
 import { applyAudienceCopy } from "@/features/home/lib/audience-mapper";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { getAudienceSocialPreview } from "@/lib/seo/tool-social-previews";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -26,58 +28,81 @@ export async function generateMetadata({ params }: Props) {
   const home = await loadNamespace(locale, "home");
   const copy = applyAudienceCopy(audience, home.audiences);
   const description = locale === "id" ? copy.description : audience.metaDescription;
-  return pageMetadata(copy.name, description, `/for/${audience.slug}`, locale);
+  return pageMetadata(
+    copy.name,
+    description,
+    `/for/${audience.slug}`,
+    locale,
+    true,
+    getAudienceSocialPreview(audience.slug, locale)
+  );
 }
 
 export default async function Page({ params }: Props) {
   const audience = findAudienceToolkit((await params).slug);
   if (!audience) notFound();
+  const { locale } = await getRequestLocale();
+  const home = await loadNamespace(locale, "home");
+  const copy = applyAudienceCopy(audience, home.audiences);
+  const description = locale === "id" ? copy.description : audience.metaDescription;
+  const structuredData = (
+    <AudienceStructuredData
+      audience={audience}
+      name={copy.name}
+      description={description}
+    />
+  );
   if (audience.slug === "students") {
-    const { locale } = await getRequestLocale();
-    const home = await loadNamespace(locale, "home");
     return (
-      <StudentToolkitPage
-        audience={audience}
-        locale={locale}
-        audiences={home.audiences}
-      />
+      <>
+        {structuredData}
+        <StudentToolkitPage
+          audience={audience}
+          locale={locale}
+          audiences={home.audiences}
+        />
+      </>
     );
   }
   if (audience.slug === "job-seekers") {
-    const { locale } = await getRequestLocale();
-    const home = await loadNamespace(locale, "home");
     return (
-      <JobSeekersToolkitPage
-        audience={audience}
-        locale={locale}
-        audiences={home.audiences}
-      />
+      <>
+        {structuredData}
+        <JobSeekersToolkitPage
+          audience={audience}
+          locale={locale}
+          audiences={home.audiences}
+        />
+      </>
     );
   }
   if (audience.slug === "creators") {
-    const { locale } = await getRequestLocale();
-    const home = await loadNamespace(locale, "home");
     return (
-      <CreatorsToolkitPage
-        audience={audience}
-        locale={locale}
-        audiences={home.audiences}
-      />
+      <>
+        {structuredData}
+        <CreatorsToolkitPage
+          audience={audience}
+          locale={locale}
+          audiences={home.audiences}
+        />
+      </>
     );
   }
   if (audience.slug === "developers") {
-    const { locale } = await getRequestLocale();
-    const home = await loadNamespace(locale, "home");
     return (
-      <DevelopersToolkitPage
-        audience={audience}
-        locale={locale}
-        audiences={home.audiences}
-      />
+      <>
+        {structuredData}
+        <DevelopersToolkitPage
+          audience={audience}
+          locale={locale}
+          audiences={home.audiences}
+        />
+      </>
     );
   }
   return (
     <I18nNamespaces namespaces={["home"]}>
+      {structuredData}
       <AudiencePage audience={audience} />
     </I18nNamespaces>
   );

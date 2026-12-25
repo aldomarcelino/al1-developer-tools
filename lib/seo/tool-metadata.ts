@@ -6,7 +6,7 @@ export const toolSeo = {
     note: "Recommendations are generated locally in your browser.",
   },
   "habit-tracker": {
-    title: "Free Habit Tracker – Daily Check-ins, Streaks & Calendar",
+    title: "Free Habit Tracker – Streaks, Check-ins & Calendar",
     description:
       "Track habits locally with daily check-ins, weekly goals, streaks, a yearly heatmap, and JSON backup. No account required.",
     note: "Consistency measures successful eligible scheduled days. Missed days count, while skipped, paused, and unscheduled days are excluded. A day in progress does not end a streak. Flexible goals use successful weeks or months. Changes to targets and schedules apply from the edit date. Only this browser stores your data. Download JSON backups, and keep the tracker open for reminders.",
@@ -18,13 +18,13 @@ export const toolSeo = {
     note: "The first compile downloads the pdfLaTeX engine and bundled TeX Live packages from Siglum. This editor accepts one UTF-8 .tex file up to 128 KB and a PDF result up to 25 MB. Compilation runs locally with shell escape disabled. The available packages are those included in the runtime bundles. Download the .tex file to keep your editable source.",
   },
   "linkedin-carousel-maker": {
-    title: "LinkedIn Carousel Maker - Design and Export PDF Carousels",
+    title: "LinkedIn Carousel Maker – Design & Export PDFs",
     description:
       "Turn Markdown and ideas into LinkedIn document posts. Edit structured slide layouts, design a brand theme, preview and export PDF or images locally.",
     note: "Choose a template or build from a text draft. Ramupod recommends 1080 × 1350 px for a portrait layout. That is a design choice. LinkedIn accepts PDF document posts up to 100 MB and 300 pages. The editor supports up to 60 slides per project and stores drafts in this browser. Download a backup to keep your editable project.",
   },
   "caption-formatter": {
-    title: "Social Caption Formatter - Clean Line Breaks and Hashtags",
+    title: "Social Caption Formatter – Line Breaks & Hashtags",
     description:
       "Format captions for social posts, tidy line breaks, remove duplicate additional hashtags, and copy the result in your browser.",
     note: "The formatter keeps a blank line between paragraphs, cleans trailing whitespace, and deduplicates extra hashtags against tags in the caption. Character counts use visible text characters. The receiving platform may count characters differently.",
@@ -36,9 +36,9 @@ export const toolSeo = {
     note: "Source, medium, and campaign must be present in the final URL. Filled fields replace their matching parameters. Blank fields keep any existing values, and the URL fragment stays in place. The tool creates the URL without opening it.",
   },
   "cv-builder": {
-    title: "CV Studio - Visual Résumé Templates and Word Export",
+    title: "CV Studio – Visual Résumé Templates & Word Export",
     description:
-      "Choose one of 12 templates, edit your CV on the page, and export editable Word or print to PDF.",
+      "Choose from 12 clean CV templates, edit your résumé directly on the page, and export editable Word (DOCX) or print-ready PDF locally in your browser.",
     note: "Optional sections are omitted when empty. The Word export uses editable text. To save a PDF, use the browser print dialog and review its preview. Enable local draft storage to keep editing in this browser, or download a JSON backup to reopen your CV later.",
   },
   "job-application-tracker": {
@@ -48,22 +48,21 @@ export const toolSeo = {
     note: "All job application records, notes, salary details, and schedules stay in your browser using local storage (IndexedDB/localStorage). Clearing browser data removes local records, so export a JSON backup periodically.",
   },
   "interview-preparation-studio": {
-    title: "Interview Preparation Studio - Mock Interviews, STAR Builder & Question Bank",
+    title: "Interview Prep Studio – Mock Interviews & STAR",
     description:
       "Prepare for job interviews with 200+ curated questions, STAR & CAR answer frameworks, a personal story bank, timed mock interviews, and local-first exports.",
     note: "All interview projects, answers, personal stories, and optional audio/video recordings stay on your device using IndexedDB/localStorage. Clearing browser data removes local records, so export a JSON backup periodically.",
   },
   "content-planner": {
-    title: "Content Planner - Editorial Calendar, Production Board & Repurposing Studio",
+    title: "Content Planner – Editorial Calendar & Studio",
     description:
       "Plan, draft, repurpose, schedule, and manually track content performance across LinkedIn, TikTok, Instagram, YouTube, and X in one local-first workspace.",
     note: "All workspaces, content drafts, pillars, local attachments, and performance snapshots are stored privately in IndexedDB/localStorage on your device. No auto-publishing occurs; export JSON backups periodically before clearing browser data.",
   },
   "assignment-tracker": {
-    title:
-      "Assignment Tracker - Smart Academic Priority, Workload Heatmap & Submission Log",
+    title: "Assignment Tracker – Priority & Workload Planner",
     description:
-      "Organize coursework, see deadline slack vs study capacity, plan realistic study blocks, confirm submissions separately from completion, and track weighted grades locally.",
+      "Organize coursework, compare deadline slack against study capacity, plan focus blocks, confirm submissions, and track weighted grades locally.",
     note: "All semesters, subjects, assignments, study logs, and attachments stay privately in IndexedDB/localStorage on your device. Clearing browser storage removes local records unless exported as JSON or ICS backups.",
   },
   "watermark-ktp-kk": {
@@ -73,13 +72,13 @@ export const toolSeo = {
     note: "All files are processed in temporary browser memory and are never uploaded to a server or stored in localStorage. PDF export rasterizes pages so watermarks are burned into pixels permanently.",
   },
   "pas-foto-studio": {
-    title: "ID Photo Studio Online - Edit 2x3, 3x4, 4x6 & Print Sheets",
+    title: "ID Photo Studio – 2x3, 3x4, 4x6 & Print Sheets",
     description:
-      "Turn ordinary portraits into official ID photos, swap background colors, set custom physical dimensions and DPI, hit target KB limits, and design 4R or A4 print sheets locally.",
+      "Turn portraits into official ID photos, swap background colors, set custom dimensions and DPI, hit KB limits, and lay out 4R or A4 print sheets locally.",
     note: "All photos are processed locally in temporary browser memory without server uploads. Exact photo dimensions and background color requirements vary by institution; always verify official rules before printing or submitting.",
   },
   "graduation-thesis-planner": {
-    title: "Graduation & Thesis Planner - Credit and Semester Roadmap",
+    title: "Graduation & Thesis Planner – Credit Roadmap",
     description:
       "Calculate your remaining university credits, compare semester workloads, and track thesis milestones with a personal roadmap and timeline.",
     note: "The planner saves your plan in this browser. Dates are estimates based on your selected workload and milestone settings.",
@@ -87,7 +86,7 @@ export const toolSeo = {
   "heic-to-jpg": {
     title: "HEIC to JPG & PNG Converter - Convert HEIC Online",
     description:
-      "Convert HEIC and HEIF photos to JPG or PNG locally in your browser. Adjust JPG quality, convert a batch, and download individual images or a ZIP without uploads.",
+      "Convert HEIC and HEIF photos to JPG or PNG locally in your browser. Adjust quality, convert batches, and download single images or a ZIP without uploads.",
     note: "Choose up to 20 HEIC/HEIF photos, 20 MB each and 100 MB combined. Convert to JPG for smaller shareable images or PNG for lossless output encoding. PNG is usually larger and ignores the JPG quality setting. Files are decoded one at a time in browser workers, with a 90-second deadline per image. Images are limited to 40 megapixels and 12,000 pixels per side; batch results are limited to 150 MB. Only the primary still image is exported: photo metadata, HDR data, depth maps, and Live Photo motion are not preserved. Unsupported or corrupt files fail individually. Files remain on your device, and ZIP downloads include successful results only.",
   },
   "background-remover": {
@@ -105,11 +104,11 @@ export const toolSeo = {
   "screen-recorder": {
     title: "Interactive Screen Recorder - Record SaaS Demos",
     description:
-      "Record your screen and create engaging SaaS demos with zoom, click highlights, annotations, drawing, and spotlight controls. Process recordings locally in your browser.",
+      "Record your screen and create SaaS demos with zoom, click highlights, annotations, drawing, and spotlight controls—processed locally in your browser.",
     note: "Install Ramupod Companion in desktop Chrome 120 or later using Load unpacked, then record the application tab from the extension popup. Browser system pages cannot be recorded. The dock starts fully hidden; Alt+Shift+H or Show floating controls in video in the popup toggles it. Visible on-page controls, pen drawings, zoom effects, and the optional camera bubble are included in the captured tab pixels. Hiding the dock does not hide drawings or the camera. Pause or resume from the popup or Alt+Shift+P; finish from the popup or Alt+Shift+S. Shortcuts require the recorded tab to have focus and may be intercepted by the operating system. Recordings are encoded locally in an offscreen extension document and transferred directly to this viewer for WebM preview and download without server uploads. Review the video and save it before closing the page.",
   },
   "qa-bug-report": {
-    title: "QA Bug Capture & Handoff - Local Request Evidence & Reports",
+    title: "QA Bug Capture & Handoff – Local Request Reports",
     description:
       "Capture HTTP evidence and annotated screenshots with the Chrome extension, review results locally, redact secrets, and export reports with POSIX cURL.",
     note: "Quick capture uses the desktop Chrome extension toolbar and Chrome debugging permission. Keep DevTools closed in quick mode; the alternative DevTools panel requires DevTools open. Start recording before reproducing the bug; prior requests are not recovered. Import the local capture JSON or HAR into this viewer. Missing, oversized, binary, and streaming bodies are explicitly marked. The web viewer does not access other tabs, fetch imported URLs, replay requests, upload evidence, or infer root cause. Review automatic redaction and screenshots before exporting; it is not a guarantee that all sensitive data is removed. Environment and build version are manual inputs. Reports may require fresh credentials and matching application state to reproduce.",
@@ -127,13 +126,13 @@ export const toolSeo = {
     note: "Your IP and connection metadata come from Cloudflare's edge, when available. Custom public IP lookups are sent to ipapi.co through our endpoint and are subject to its free service limits. Locations describe network exit points and are approximate. Device details stay in your browser. The optional WebRTC check contacts Google's STUN service without camera or microphone access; a different IP is not proof of a VPN leak, and no exposed candidates does not guarantee VPN safety. Copy All as JSON includes your visitor information, custom lookup, device, and WebRTC results. Local development cannot supply live Cloudflare metadata.",
   },
   "fake-data-generator": {
-    title: "Fake Data & Mock Generator - JSON, CSV, SQL & TypeScript",
+    title: "Fake Data Generator – JSON, CSV, SQL & TS",
     description:
-      "Create localized mock data with a visual schema builder, templates, null probabilities, and exports to JSON, CSV, SQL INSERT, and TypeScript. Runs in your browser.",
+      "Create localized mock data with a visual schema builder, templates, null rates, and exports to JSON, CSV, SQL INSERT, and TypeScript in your browser.",
     note: "Choose a template or define up to 40 fields, set null probabilities and a locale, then generate 1–1,000 rows. After the first generation, edits regenerate the preview; output format changes retain the same data. Faker locales load on demand with English fallbacks for missing definitions. SQL uses standard quoted identifiers; review your database dialect before executing. CSV nulls become empty cells and optional formula protection prefixes risky strings. Names, contact details, financial identifiers, and passwords are synthetic test data, not verified identities or secure credentials. No schema or generated records are uploaded.",
   },
   "unit-converter": {
-    title: "Unit Converter - Length, Weight, Temperature, Area & Data",
+    title: "Unit Converter – Length, Weight, Temp & Data",
     description:
       "Convert common units of length, weight, temperature, area, and decimal or binary data sizes locally in your browser. Swap units and copy precise results.",
     note: "Choose a category, enter a number, and select source and destination units. Results update automatically; swap exchanges the units while retaining your input. Length supports negative displacements. Weight, area, and data size must be non-negative; temperatures cannot fall below absolute zero. KB, MB, GB, and TB use powers of 1,000; KiB, MiB, GiB, and TiB use powers of 1,024. Results display up to 15 significant digits; copying retains JavaScript floating-point precision. Out-of-range values are rejected. All processing stays in your browser.",
@@ -199,7 +198,7 @@ export const toolSeo = {
     note: "Choose one PDF up to 50 MiB and 100 pages. The converter reconstructs editable text and headings. Turn on OCR to read scanned pages in Indonesian, English, or both. Review the recognized text and layout before sharing. Files stay on your device.",
   },
   "holiday-leave-planner": {
-    title: "Holiday & Leave Planner - Public Holidays and Long Weekends",
+    title: "Holiday & Leave Planner – Long Weekends",
     description:
       "Find public holidays by country, compare regional calendars, discover long weekends, and optimize your annual leave.",
     note: "Country calendars are limited to published data or available holiday rules. Your working schedule and employer decide which dates you have off. Saved plans stay in this browser.",
@@ -260,45 +259,45 @@ export const toolSeo = {
     note: "Choose text or URL, or enter your Wi-Fi network details. Generate a QR code and download PNG or SVG. A four-module white margin keeps codes readable. Wi-Fi codes contain your network password, so share them only with intended guests. Test the downloaded code with a scanner before printing.",
   },
   "barcode-generator": {
-    title: "Free Barcode Generator Online - CODE 128, EAN-13 & Bulk Labels",
+    title: "Barcode Generator – CODE 128, EAN-13 & Labels",
     description:
-      "Create, customize, and download professional barcodes in your browser. Supports CODE 128, EAN-13, UPC-A, bulk CSV/sequential ZIP export, and print-ready label PDFs.",
+      "Create and download barcodes in your browser. Supports CODE 128, EAN-13, UPC-A, bulk CSV/sequential ZIP export, and print-ready label PDFs.",
     note: "All barcodes, CSV imports, ZIP archives, and label PDFs are generated locally in your browser. Structural validation and check-digit calculation do not assign or register an official GS1 GTIN for retail distribution. Always test-scan printed labels at 100% scale before mass printing.",
   },
   "class-schedule-maker": {
-    title: "Class Schedule Maker - Aesthetic Weekly Timetable & Wallpaper",
+    title: "Class Schedule Maker – Timetable & Wallpaper",
     description:
-      "Create a class schedule that looks good, keeps you organized, and fits your everyday life. Detect overlaps, track SKS credits, design mobile wallpapers, and export PDF or ICS.",
+      "Build an aesthetic class schedule in your browser. Detect overlaps, track SKS credits, design phone wallpapers, and export PDF or ICS locally.",
     note: "All schedules, courses, and exports are processed and stored locally in your browser without an account. Browser storage can be cleared by site-data resets, so export JSON backups for important semesters. Lock screen safe-area guides are approximate and vary across devices.",
   },
   "real-cost-calculator": {
-    title: "Real Cost Calculator - Total Ownership Cost, Cost Per Use & Work Hours",
+    title: "Real Cost Calculator – TCO & Cost Per Use",
     description:
-      "Discover what things really cost beyond the price tag. Calculate Total Cost of Ownership, cost per use, working hours required, buy vs subscribe, and installment vs cash locally.",
+      "Calculate Total Cost of Ownership, cost per use, working hours required, buy vs subscribe, and installment vs cash locally in your browser.",
     note: "All calculations, scenarios, and exports run locally in your browser without an account or external APIs. Results are educational estimates based solely on your entered assumptions. Personal income details are excluded from local saving unless you explicitly opt in.",
   },
   "citation-generator": {
-    title: "Free Citation Generator - APA 7, MLA 9, IEEE & Bibliography Maker",
+    title: "Citation Generator – APA 7, MLA 9 & IEEE",
     description:
-      "Generate accurate APA 7, MLA 9, Chicago, Harvard, and IEEE citations from DOI, ISBN, PMID, or website URLs. Manage bibliography projects and export DOCX, PDF, BibTeX, or RIS.",
+      "Generate accurate APA 7, MLA 9, Chicago, Harvard, and IEEE citations from DOI, ISBN, PMID, or URLs. Export DOCX, PDF, BibTeX, or RIS locally.",
     note: "URL, DOI, ISBN, and title lookups query external metadata providers (Crossref, DataCite, OpenAlex, Open Library, Google Books, PubMed, or the site metadata proxy). Saved bibliography projects stay locally in your browser. Always verify retrieved bibliographic fields against the original source.",
   },
   "flashcard-maker": {
-    title: "Free Online Flashcard Maker - Spaced Repetition, Quizzes & Printable PDF",
+    title: "Flashcard Maker – Spaced Repetition & PDF",
     description:
-      "Turn anything you want to learn into interactive flashcards. Study with active recall, spaced repetition, multiple-choice quizzes, matching games, and printable duplex PDFs locally.",
+      "Build interactive study flashcards locally with active recall, spaced repetition, multiple-choice quizzes, matching games, and printable duplex PDFs.",
     note: "All decks, flashcards, review histories, and printable PDFs are processed and stored locally in your browser without an account. Browser storage can be cleared by site-data resets, so export JSON backups regularly. Optional Web Speech pronunciation depends on browser voice support.",
   },
   "split-pptx": {
-    title: "Split PowerPoint Online - Extract & Separate PPTX Slides Free",
+    title: "Split PowerPoint Online – Separate PPTX Slides",
     description:
       "Split PPTX presentations by slide range, every N slides, individual slides, or extract selected slides into a new PowerPoint file locally in your browser.",
     note: "Your presentations stay on your device. All PPTX parsing, dependency pruning, and ZIP packaging run locally inside your browser Web Worker without uploading files. Legacy .ppt, macro-enabled .pptm, and password-protected decks are not supported.",
   },
   "merge-pptx": {
-    title: "Merge PowerPoint Online - Combine PPTX Files & Slides Free",
+    title: "Merge PowerPoint Online – Combine PPTX Slides",
     description:
-      "Combine multiple PowerPoint PPTX presentations or reorder individual slides from different decks while preserving slide masters, themes, notes, charts, and media locally.",
+      "Combine multiple PowerPoint PPTX decks or reorder individual slides while preserving masters, themes, notes, charts, and media locally in your browser.",
     note: "Your presentations stay on your device. All PPTX merging runs locally inside your browser Web Worker without external uploads. Presentations with different slide dimensions are blocked from merging to prevent cropping or distortion.",
   },
   "text-cleaner": {
@@ -392,9 +391,9 @@ export const toolSeo = {
     note: "Paste a cURL command and choose a target language. Review generated code and unsupported options before running it; the converter never executes the request.",
   },
   "speech-to-text": {
-    title: "Free Speech to Text Online - Live Voice Dictation & Transcriber",
+    title: "Speech to Text Online – Live Voice Dictation",
     description:
-      "Convert speech and spoken voice into text in real time with continuous dictation, voice punctuation commands, and multilingual speech recognition directly in your browser.",
+      "Convert spoken voice into text in real time with continuous dictation, punctuation commands, and multilingual speech recognition right in your browser.",
     note: "Speech recognition uses your browser's native Web Speech API (SpeechRecognition). Depending on the browser and language, audio may be sent to the browser vendor's recognition service; offline processing is not guaranteed. Ramupod does not operate a transcription server. Ensure microphone permission is granted in your browser. Features continuous dictation, live interim preview, voice punctuation commands (period, comma, question mark, exclamation mark, new line), and instant export. Best experienced on Google Chrome, Microsoft Edge, and Safari.",
   },
   "text-to-speech": {
@@ -422,31 +421,31 @@ export const toolSeo = {
     note: "Open a static PDF up to 50 MB to add text, highlight passages, insert images, or rotate or delete pages. Whiteout covers the selected area and leaves the underlying content in the file.",
   },
   "scientific-calculator": {
-    title: "Scientific Calculator - Advanced Online Math & Trigonometry Tool",
+    title: "Scientific Calculator – Math & Trigonometry",
     description:
-      "Perform complex scientific calculations online with live formula preview, trigonometry, logarithms, powers, factorials, memory registers, and calculation history. Runs 100% locally in your browser.",
+      "Perform scientific calculations online with live formula preview, trigonometry, logarithms, powers, factorials, memory registers, and history locally.",
     note: "Enter mathematical formulas using the responsive scientific keypad or direct keyboard input. Supports DEG and RAD angle modes, standard and inverse trigonometry, hyperbolic functions, natural and base-10 logarithms, exponents, square roots, factorials, and modulo. Store results in memory (MC, MR, M+, M-) and reuse past calculations from the history tape. All calculations run instantly and privately on your device.",
   },
   "markdown-to-pdf": {
     title: "Markdown to PDF Converter - Convert MD to PDF Online",
     description:
-      "Convert Markdown documents to high-quality PDF files directly in your browser. Choose paper size, margins, and professional themes with instant live preview and zero server uploads.",
+      "Convert Markdown documents to crisp PDF files directly in your browser. Choose paper size, margins, and themes with live preview and zero uploads.",
     note: "Write or paste Markdown or upload a .md file to convert it into a formatted PDF document. Supports GitHub Flavored Markdown including tables, code blocks, checklists, and callout alerts. Customize paper sizes (A4, Letter, Legal), margins, and themes (Modern, GitHub, Academic, Minimal). All conversion runs 100% locally on your machine.",
   },
   "html-playground": {
-    title: "HTML Playground - Live HTML, CSS & JavaScript Editor Online",
+    title: "HTML Playground – Live HTML, CSS & JS Editor",
     description:
-      "Write HTML, CSS, and JavaScript in a split editor and preview the result live in a sandboxed iframe. Experiment with front-end code instantly without uploads or accounts.",
+      "Write HTML, CSS, and JavaScript in a split editor with a live sandboxed iframe preview. Experiment with front-end code locally without accounts.",
     note: "Write HTML in the top-left pane, CSS in the top-right pane, and JavaScript in the bottom pane. The preview updates automatically after a short pause. Code runs inside a sandboxed iframe with scripts enabled; it cannot access your browsing context, local storage, or any other page data. External resources loaded via CDN links in your HTML will require a network connection. Console output from your JavaScript is captured and displayed in a collapsible console panel below the preview. Files and code stay entirely in your browser and are never uploaded.",
   },
   "code-to-image": {
-    title: "Code to Image - Create Beautiful Code Screenshots Online",
+    title: "Code to Image – Beautiful Code Screenshots",
     description:
-      "Convert code snippets into beautiful images for social media, blogs, and presentations. Choose themes, syntax highlighting, gradients, window frames, and export high-res PNG or SVG locally.",
+      "Turn code snippets into crisp screenshots for social media, blogs, and slides. Customize themes, gradients, and window frames, then export PNG or SVG.",
     note: "Paste or write code in JavaScript, TypeScript, Python, HTML, CSS, SQL, Rust, Go, and more. Choose themes like One Dark, Dracula, Night Owl, or GitHub Light. Adjust gradient backgrounds, padding, window controls, and aspect ratios (Twitter, LinkedIn, Instagram). Export crisp 2x PNG, WebP, or SVG directly without uploading your code.",
   },
   "screenshot-studio": {
-    title: "Screenshot Studio - Annotate, Redact & Frame Screenshots",
+    title: "Screenshot Studio – Annotate, Redact & Frame",
     description:
       "Annotate PNG, JPG, and WebP screenshots with arrows, highlight boxes, and irreversible solid redaction, plus padding, shadows, and a browser frame locally.",
     note: "Open or paste one PNG, JPG, or WebP screenshot up to 30 MB and 40 megapixels. Add arrows, highlight boxes, and solid censor boxes, move or resize any annotation, and undo or redo changes. Solid censor boxes overwrite underlying pixels in the exported PNG so original data cannot be recovered. Customize padding, background color, rounded corners, shadow, and an optional browser frame, then export at original resolution plus frame and padding. All processing runs locally in your browser without uploads or persistence.",
@@ -460,11 +459,11 @@ export const toolSeo = {
   "pdf-compare": {
     title: "Compare PDFs - Text & Visual PDF Diff Checker",
     description:
-      "Find text, layout, and visual differences between two PDF documents in your browser. Side-by-side, overlay, swipe, blink, and pixel diff modes without uploading files.",
+      "Find text, layout, and visual differences between two PDFs in your browser using side-by-side, overlay, swipe, blink, and pixel diff modes without uploads.",
     note: "Select or drop an original and revised PDF up to 50 MB each. Smart page matching aligns inserted, removed, and modified pages. Inspect changes in Side-by-Side, Overlay, Swipe, Blink, Visual Difference, and Text Difference modes. Scanned pages without a text layer support visual comparison. Export comparison reports as PDF, CSV, or PNG locally in your browser without server uploads.",
   },
   "graphing-calculator": {
-    title: "Graphing & Algebra Calculator - Plot Functions, Solve & Verify",
+    title: "Graphing & Algebra Calculator – Plot & Solve",
     description:
       "Interactive 2D graphing calculator, symbolic algebra solver, derivative and integral calculator, and answer checker running locally in your browser.",
     note: "Plot multiple functions with adaptive sampling across discontinuities, explore parameter sliders, find roots and function intersections, inspect tables of values, simplify or factor algebraic expressions, calculate derivatives, integrals, and limits, and verify homework answers locally in your browser without uploads or accounts.",
@@ -494,25 +493,25 @@ export const toolSeo = {
     note: "Organize tasks, set your top three priorities, block time on daily and weekly calendars, track workload, and export printable PNG or PDF planners. All data is stored locally in your browser without registration.",
   },
   "ats-resume-checker": {
-    title: "Free ATS Resume Checker - Check CV Readability & Job Match",
+    title: "ATS Resume Checker – CV Readability & Job Match",
     description:
       "Check your resume for ATS readability, section recognition, formatting risks, and job description keyword matching locally in your browser.",
     note: "Upload a PDF, DOCX, or TXT resume or paste text directly. Analyze extractability, structure, formatting risks, writing quality, and optional job match without uploading files to any server.",
   },
   "gpa-ipk-simulator": {
-    title: "Free GPA & IPK Simulator - Target GPA & Course Retake Planner",
+    title: "GPA & IPK Simulator – Target & Retake Planner",
     description:
       "Calculate semester GPA (IPS) and cumulative GPA (IPK), simulate future target grades, plan grade combinations, and test course retake policies locally.",
     note: "Supports Indonesian 4.0, AB/BC, Standard 4.0, and custom grading scales. All academic records and simulation scenarios stay locally in your browser without accounts.",
   },
   "document-submission-assistant": {
-    title: "Document Submission Assistant - Checklist, Validate & Package Files",
+    title: "Document Submission Assistant – Validate & ZIP",
     description:
       "Organize required application documents, validate file formats, sizes, page counts, and photo ratios, fix issues locally, and download a clean ZIP package.",
     note: "All file inspection, PDF compression, image conversion, renaming, and ZIP packaging happen locally in your browser without server uploads. Sensitive document files are not persisted by default.",
   },
   "video-studio": {
-    title: "Free Online Video Studio - Trim, Compress, Merge & Convert Locally",
+    title: "Online Video Studio – Trim, Compress & Convert",
     description:
       "Trim, resize, compress, merge, watermark, subtitle, and convert videos right in your browser using local FFmpeg WebAssembly without uploads.",
     note: "All video inspection and FFmpeg WebAssembly processing happen locally on your device. Large 4K videos may exceed browser memory on low-RAM devices. Only project settings are saved locally; source video files remain untouched.",
@@ -524,7 +523,7 @@ export const toolSeo = {
     note: "Fast trim uses stream copying without re-encoding and depends on keyframe positions. Precise trim re-encodes the selected range for accurate boundaries. Videos stay on your device.",
   },
   "video-splitter": {
-    title: "Online Video Splitter - Split Video into Parts & Download ZIP",
+    title: "Video Splitter Online – Split & Download ZIP",
     description:
       "Divide videos into equal-duration parts or fixed intervals and download individual clips or a combined ZIP archive locally.",
     note: "Preview the expected segment list before splitting. Processing runs locally in a browser worker with no server uploads.",
@@ -536,43 +535,43 @@ export const toolSeo = {
     note: "Clips with different resolutions or codecs are normalized to a common canvas without unintended stretching.",
   },
   "video-compressor": {
-    title: "Compress Video Online - Shrink MP4 & WebM File Size Locally",
+    title: "Compress Video Online – Shrink MP4 & WebM",
     description:
       "Reduce video file size using quality presets or a target MB bitrate estimator directly in your browser without uploads.",
     note: "Target file size uses duration and bitrate estimation and cannot guarantee an exact byte size. All compression happens locally on your device.",
   },
   "video-converter": {
-    title: "Online Video Converter - Convert MP4, WebM & GIF Locally",
+    title: "Video Converter Online – MP4, WebM & GIF",
     description:
-      "Convert videos between MP4, WebM, and animated GIF with codec compatibility validation right in your browser.",
+      "Convert videos between MP4, WebM, and animated GIF with codec compatibility checks locally in your browser without uploading files.",
     note: "Only supported container and codec combinations are permitted. Processing runs locally without uploading your media.",
   },
   "video-resizer": {
-    title: "Online Video Resizer - Resize for TikTok, Reels, YouTube & 1:1",
+    title: "Video Resizer – TikTok, Reels, YouTube & 1:1",
     description:
       "Change video aspect ratios and resolutions with solid padding, blurred background, or center fill locally in your browser.",
     note: "Social platform presets are convenience aspect ratio settings. Original videos are never stretched unless you explicitly choose Stretch.",
   },
   "video-cropper": {
-    title: "Online Video Cropper - Crop, Rotate & Flip Videos Locally",
+    title: "Video Cropper Online – Crop, Rotate & Flip",
     description:
       "Interactively crop video framing, rotate 90 or 180 degrees, and flip horizontally or vertically in your browser.",
     note: "Drag the crop rectangle on the live preview canvas and export cleanly without uploading files.",
   },
   "video-to-gif": {
-    title: "Video to GIF Converter - Create Crisp Animated GIFs Locally",
+    title: "Video to GIF Converter – Crisp Animated GIFs",
     description:
       "Convert video clips and screen recordings into animated GIFs with adaptive palette dithering and FPS control in your browser.",
     note: "GIF files are typically larger than MP4 or WebM for the same clip. Palette generation and dithering run locally.",
   },
   "extract-audio": {
-    title: "Extract Audio from Video - Save MP3, WAV, AAC, OGG & FLAC",
+    title: "Extract Audio from Video – MP3, WAV & FLAC",
     description:
       "Extract full or trimmed audio tracks from video files into MP3, WAV, AAC, M4A, OGG, or FLAC locally in your browser.",
     note: "Videos without an audio track are detected before export. All audio extraction happens locally on your device.",
   },
   "extract-video-frames": {
-    title: "Extract Video Frames - Save Still PNG, JPG & WebP Images",
+    title: "Extract Video Frames – Save PNG, JPG & WebP",
     description:
       "Capture single frames, timestamp snapshots, or evenly spaced still images from videos and download as ZIP or open in Image Tools.",
     note: "Frame extraction uses native browser video decoding and Canvas 2D with batch limits to protect browser memory.",
@@ -580,11 +579,11 @@ export const toolSeo = {
   "remove-audio": {
     title: "Remove Audio from Video - Mute Videos Online Locally",
     description:
-      "Strip or mute the audio track from MP4 and WebM videos cleanly in your browser without uploading files.",
+      "Strip or mute audio tracks from MP4 and WebM videos cleanly in your browser using local processing without uploading files.",
     note: "Audio removal runs locally on your device and leaves your original file unchanged.",
   },
   "video-speed-controller": {
-    title: "Video Speed Controller - Slow Motion & Fast Forward (0.25x to 4x)",
+    title: "Video Speed Controller – 0.25x to 4x Online",
     description:
       "Adjust video playback speed from 0.25x slow motion to 4x fast forward with pitch-preserved audio in your browser.",
     note: "Audio pitch is preserved using chained FFmpeg atempo filters so video and audio stay synchronized.",
@@ -596,7 +595,7 @@ export const toolSeo = {
     note: "Overlays are rendered via Canvas PNG compositing so exported positions and fonts match the preview.",
   },
   "subtitle-editor": {
-    title: "Online Subtitle Editor - Edit SRT, WebVTT & Burn Captions",
+    title: "Subtitle Editor – Edit SRT, VTT & Burn Captions",
     description:
       "Import, edit, shift, and export SRT or WebVTT subtitle files, or burn captions directly into your video locally.",
     note: "Download standalone SRT/VTT files or enable Burn subtitles into video to hardcode captions on export.",
@@ -610,13 +609,13 @@ export const toolSeo = {
   "totp-generator": {
     title: "2FA TOTP Code Generator - Live Authenticator & QR Setup",
     description:
-      "Generate live 6- or 8-digit TOTP codes from a Base32 secret or otpauth:// link, plus setup QR codes locally.",
+      "Generate live 6- or 8-digit TOTP authenticator codes from a Base32 secret or otpauth:// link, plus setup QR codes locally in your browser.",
     note: "TOTP computation uses browser Web Crypto HMAC and your local system clock.",
   },
   "jwt-generator": {
-    title: "JWT Generator & Signer - Sign HS256, RS256 & ES256 Locally",
+    title: "JWT Generator & Signer – HS256, RS256 & ES256",
     description:
-      "Create and sign JSON Web Tokens locally in your browser with HS256, HS384, HS512, RS256, or ES256.",
+      "Create and sign JSON Web Tokens locally in your browser with HS256, HS384, HS512, RS256, or ES256 without sending secrets to any server.",
     note: "Signing secrets and private keys remain strictly in browser memory.",
   },
   "subnet-calculator": {
@@ -628,7 +627,7 @@ export const toolSeo = {
   "chmod-calculator": {
     title: "chmod Calculator - Unix Permissions & umask Converter",
     description:
-      "Convert Unix file permissions between checkboxes, octal (755), symbolic (rwxr-xr-x), special bits, and umask.",
+      "Convert Unix file permissions between interactive checkboxes, octal (755), symbolic (rwxr-xr-x), special bits, and umask values locally.",
     note: "Supports standard 3-digit modes as well as SetUID, SetGID, and Sticky Bit flags.",
   },
   "hex-viewer": {
@@ -640,7 +639,7 @@ export const toolSeo = {
   "xml-formatter": {
     title: "XML Formatter & Validator - Pretty Print & Minify XML",
     description:
-      "Format, minify, and validate XML well-formedness locally with exact line and column syntax diagnostics.",
+      "Format, pretty-print, minify, and validate XML well-formedness locally in your browser with exact line and column syntax diagnostics.",
     note: "XML parsing and formatting run locally in your browser without external requests.",
   },
   "json-path": {
@@ -650,7 +649,7 @@ export const toolSeo = {
     note: "Supports root ($), dot/bracket notation, wildcards (*), array slices, and recursive descent (..).",
   },
   "favicon-generator": {
-    title: "Favicon & App Icon Generator - ICO, PNG, Apple Touch & PWA",
+    title: "Favicon Generator – ICO, PNG, Apple & PWA Icons",
     description:
       "Generate multi-size favicon.ico, PNG favicons, Apple Touch, and PWA icons from a logo, emoji, or monogram locally.",
     note: "Exports a complete ZIP package including favicon.ico, PNG sizes, and site.webmanifest.",
@@ -668,57 +667,57 @@ export const toolSeo = {
     note: "Outputs accessible rem-based clamp() formulas with a live scaling preview.",
   },
   "database-schema-designer": {
-    title: "Database Schema Designer & Visual ERD Tool - SQL & DBML",
+    title: "Database Schema Designer & Visual ERD – SQL/DBML",
     description:
-      "Design relational database schemas visually, connect Crow's Foot relationships, validate structure, and export PostgreSQL, MySQL, SQLite, or SQL Server DDL locally.",
+      "Design relational database schemas visually with Crow's Foot relationships, validate structure, and export PostgreSQL, MySQL, SQLite, or SQL Server DDL.",
     note: "All schema editing, DBML/SQL parsing, validation, and diagram exports run locally in your browser without connecting to a live database.",
   },
   "research-citation-manager": {
-    title: "Research & Citation Manager - References, Matrix & Bibliography",
+    title: "Research & Citation Manager – Papers & Matrix",
     description:
       "Organize academic papers, import via DOI, BibTeX, or RIS, annotate PDFs, compare studies in a literature review matrix, and export CSL bibliographies locally.",
     note: "Shares Ramupod's CSL citation engine with the standalone Citation Generator. Research projects, notes, matrices, and PDF attachments are stored locally in your browser.",
   },
   teleprompter: {
-    title: "Online Teleprompter Studio - Smooth Scroll, Mirror & Camera Record",
+    title: "Online Teleprompter – Smooth Scroll & Mirror",
     description:
       "Free browser teleprompter with smooth auto-scrolling, speaking duration estimates, mirror mode, fullscreen presentation, and optional local camera recording.",
     note: "Scripts and rehearsal logs stay locally in your browser. Camera and microphone permissions are requested only when you activate recording mode, and teleprompter text is never burned into exported video.",
   },
   "image-color-picker": {
-    title: "Image Color Picker & Palette Extractor - Free Online Tool",
+    title: "Image Color Picker & Palette Extractor Online",
     description:
       "Pick exact colors from any image, extract dominant color palettes, and copy HEX, RGB, HSL, OKLCH, and CSS color codes. Free, private, and browser-based.",
     note: "Supports PNG, JPG, WebP, AVIF (where browser decoding is supported), and the first frame of GIF images up to 50 MB. All pixel inspection, OKLab palette clustering, WCAG contrast checks, and PNG/SVG/CSS/JSON exports run locally in your browser without server uploads.",
   },
   "salary-offer-comparator": {
-    title: "Salary & Job Offer Comparator - Compare Job Offers for Free",
+    title: "Salary & Job Offer Comparator – Compare Offers",
     description:
-      "Compare job offers, salaries, take-home pay, employee benefits, commuting costs, and work-life balance. Find which job offer best matches your financial and career priorities.",
+      "Compare job offers, salaries, take-home pay, benefits, commuting costs, and work-life balance locally to find your best career match.",
     note: "All salary, deduction, work expense, and priority calculations run locally in your browser without server uploads. Manual deduction inputs (including PPh 21 and BPJS fields) are used instead of unverified statutory tax brackets. Negotiation targets reflect financial equivalence rather than market salary data.",
   },
   "cover-letter-builder": {
-    title: "Cover Letter Builder - Create a Professional Cover Letter for Free",
+    title: "Cover Letter Builder – Free Templates & Export",
     description:
-      "Create personalized cover letters for job applications with professional templates, job description matching, live editing, and PDF or Word export. Free and private.",
+      "Write tailored cover letters with clean templates, job description matching, live editing, and PDF or Word export—free and private in your browser.",
     note: "All drafting, job description keyword matching, document quality checks, and PDF/DOCX/TXT exports run locally in your browser without server uploads. Saved cover letters and applicant profiles stay in your local browser storage.",
   },
   "subtitle-studio": {
-    title: "Subtitle Studio - Free Online Subtitle Editor & Caption Maker",
+    title: "Subtitle Studio – SRT, VTT & Video Captions",
     description:
-      "Create, edit, synchronize, style, and convert subtitles online. Edit SRT, VTT, and ASS files, add captions to videos, and export subtitles directly from your browser.",
+      "Create, edit, sync, style, and convert SRT, VTT, and ASS subtitles online, add captions to videos, and export directly from your browser.",
     note: "Supports browser-decodable video and audio plus SRT, VTT, ASS, TXT, CSV, and JSON subtitle files. All waveform extraction, timeline synchronization, validation, and FFmpeg.wasm burned-in video rendering run locally in your browser without uploading media to external servers.",
   },
   "api-client": {
     title: "API Client - Lightweight Online REST & HTTP Tester",
     description:
-      "Test REST APIs directly in your browser without accounts or installation. Configure params, headers, JSON body, and auth, import cURL, and inspect formatted responses.",
+      "Test REST APIs directly in your browser without accounts. Configure params, headers, JSON body, and auth, import cURL, and inspect formatted responses.",
     note: "Direct Mode sends requests straight from your browser using Fetch without passing payloads through Ramupod servers. Sensitive auth tokens, cookies, API keys, and request/response bodies are kept in memory and excluded from local request history.",
   },
   "personal-journal-studio": {
-    title: "Personal Journal Studio - Private Daily Journal & Year in Pixels",
+    title: "Personal Journal Studio – Daily Journal & Moods",
     description:
-      "Write daily reflections, track moods with a calendar and Year in Pixels, use guided templates, and export PDFs or backups privately in your browser without an account.",
+      "Write daily reflections, track moods with a calendar and Year in Pixels, use guided templates, and export PDFs or backups privately in your browser.",
     note: "All journal entries, moods, templates, and photos are stored locally in your browser via IndexedDB. Optional AES-256-GCM vault encryption protects local data with a passphrase that is never stored or recoverable if forgotten. Clearing browser site data removes local records unless backed up as JSON.",
   },
 } as const;

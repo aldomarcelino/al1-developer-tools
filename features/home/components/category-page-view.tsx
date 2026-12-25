@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowDown,
+  ArrowDownAZ,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
@@ -14,7 +15,7 @@ import {
   Star,
   TrendingUp,
 } from "lucide-react";
-import { categoryCopy, toolCopy, type Tool } from "@/config/tools";
+import { categoryCopy, isFeaturedTool, toolCopy, type Tool } from "@/config/tools";
 import { toolCategories } from "@/config/tool-categories";
 import { ToolIcon } from "@/components/cummon/tool-icon";
 import { Snackbar } from "@/components/ui/snackbar";
@@ -454,6 +455,23 @@ export function CategoryPageView({ category }: { category: ToolCategoryGroup }) 
   const [recentSlugs, setRecentSlugs] = useState<string[]>([]);
   const [favoriteSlugs, setFavoriteSlugs] = useState<string[]>([]);
   const [topUsed, setTopUsed] = useState<Array<{ slug: string; count: number }>>([]);
+  const [mobileFilter, setMobileFilter] = useState<"all" | "featured" | "favorites">(
+    "all"
+  );
+  const [mobileSortAz, setMobileSortAz] = useState(false);
+  const categoryRailRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    setMobileFilter("all");
+    setMobileSortAz(false);
+    const rail = categoryRailRef.current;
+    if (!rail) return;
+    const activeEl = rail.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!activeEl) return;
+    const targetLeft =
+      activeEl.offsetLeft - rail.clientWidth / 2 + activeEl.clientWidth / 2;
+    rail.scrollTo({ left: Math.max(0, targetLeft), behavior: "instant" });
+  }, [category.slug]);
 
   useEffect(() => {
     const sync = () => {
@@ -570,8 +588,65 @@ export function CategoryPageView({ category }: { category: ToolCategoryGroup }) 
     return ordered.filter((item) => item.tools.length > 0).slice(0, 4);
   }, [category.slug]);
 
+  const featuredCount = useMemo(
+    () => category.tools.filter((tool) => isFeaturedTool(tool.slug)).length,
+    [category.tools]
+  );
+
+  const categoryFavoriteCount = useMemo(
+    () => category.tools.filter((tool) => favoriteSlugs.includes(tool.slug)).length,
+    [category.tools, favoriteSlugs]
+  );
+
+  const displayedTools = useMemo(() => {
+    let list = category.tools;
+    if (mobileFilter === "featured") {
+      list = list.filter((tool) => isFeaturedTool(tool.slug));
+    } else if (mobileFilter === "favorites") {
+      list = list.filter((tool) => favoriteSlugs.includes(tool.slug));
+    }
+    if (mobileSortAz) {
+      return [...list].sort((a, b) =>
+        toolCopy(a, locale).name.localeCompare(toolCopy(b, locale).name)
+      );
+    }
+    return list;
+  }, [category.tools, favoriteSlugs, locale, mobileFilter, mobileSortAz]);
+
+  const isId = locale === "id";
+
   return (
     <div className={`${homeStyles.scope} ${styles.page}`} data-accent={accent}>
+      {/* Sticky 13-Category Switcher Rail (mobile only) */}
+      <nav
+        ref={categoryRailRef}
+        className={styles.mobileCategoryRail}
+        aria-label={t.categories.allCategories}
+      >
+        {toolCategories
+          .filter((item) => item.tools.length > 0)
+          .map((item) => {
+            const itemCopy = categoryCopy(item, locale);
+            const active = item.slug === category.slug;
+            return (
+              <Link
+                key={item.slug}
+                href={`/categories/${item.slug}`}
+                prefetch={false}
+                aria-current={active ? "page" : undefined}
+                data-accent={getCategoryAccent(item.slug)}
+                className={styles.mobileCategoryPill}
+              >
+                <ToolIcon name={item.icon} size={14} />
+                <span>{itemCopy.filterLabel}</span>
+                <span className={styles.mobileCategoryPillCount}>
+                  {item.tools.length}
+                </span>
+              </Link>
+            );
+          })}
+      </nav>
+
       <header className={`page-width ${styles.intro}`}>
         <Link href="/#tools" className={styles.back}>
           <ArrowLeft size={15} aria-hidden="true" />
@@ -588,6 +663,10 @@ export function CategoryPageView({ category }: { category: ToolCategoryGroup }) 
                     <ToolIcon name={category.icon} size={14} />
                   </span>
                   {copy.filterLabel}
+                </span>
+
+                <span className={styles.mobileCountPill}>
+                  {count} {count === 1 ? t.common.tool : t.common.tools}
                 </span>
 
                 <span className={styles.privacyMeta}>
@@ -783,11 +862,83 @@ export function CategoryPageView({ category }: { category: ToolCategoryGroup }) 
             </div>
           </div>
 
-          <div className={`tool-grid ${styles.toolGrid}`}>
-            {category.tools.map((tool) => (
-              <ToolCard key={tool.slug} tool={tool} />
-            ))}
-          </div>
+          {count > 1 ? (
+            <div
+              className={styles.mobileFilterBar}
+              role="toolbar"
+              aria-label={isId ? "Filter alat kategori" : "Filter category tools"}
+            >
+              <div className={styles.mobileFilterChips}>
+                <button
+                  type="button"
+                  aria-pressed={mobileFilter === "all"}
+                  className={styles.mobileFilterChip}
+                  onClick={() => setMobileFilter("all")}
+                >
+                  {isId ? "Semua" : "All"}
+                  <span className={styles.mobileFilterCount}>{count}</span>
+                </button>
+                {featuredCount > 0 ? (
+                  <button
+                    type="button"
+                    aria-pressed={mobileFilter === "featured"}
+                    className={styles.mobileFilterChip}
+                    onClick={() => setMobileFilter("featured")}
+                  >
+                    {t.categories.featured}
+                    <span className={styles.mobileFilterCount}>{featuredCount}</span>
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  aria-pressed={mobileFilter === "favorites"}
+                  className={styles.mobileFilterChip}
+                  onClick={() => setMobileFilter("favorites")}
+                >
+                  <Star size={12} aria-hidden="true" />
+                  {t.nav.favorites}
+                  {categoryFavoriteCount > 0 ? (
+                    <span className={styles.mobileFilterCount}>
+                      {categoryFavoriteCount}
+                    </span>
+                  ) : null}
+                </button>
+              </div>
+              <button
+                type="button"
+                aria-pressed={mobileSortAz}
+                aria-label={isId ? "Urutkan A sampai Z" : "Sort A to Z"}
+                className={styles.mobileSortBtn}
+                onClick={() => setMobileSortAz((prev) => !prev)}
+              >
+                <ArrowDownAZ size={14} aria-hidden="true" />
+                <span>A–Z</span>
+              </button>
+            </div>
+          ) : null}
+
+          {displayedTools.length === 0 && mobileFilter !== "all" ? (
+            <div className={styles.mobileEmptyFilter}>
+              <p>
+                {isId
+                  ? "Belum ada alat favorit di kategori ini."
+                  : "No favorite tools in this category yet."}
+              </p>
+              <button
+                type="button"
+                className={styles.mobileFilterReset}
+                onClick={() => setMobileFilter("all")}
+              >
+                {isId ? "Tampilkan semua alat" : "Show all tools"}
+              </button>
+            </div>
+          ) : (
+            <div className={`tool-grid ${styles.toolGrid}`}>
+              {displayedTools.map((tool) => (
+                <ToolCard key={tool.slug} tool={tool} />
+              ))}
+            </div>
+          )}
 
           {category.slug === "developer" && <WebhookPreviewCard />}
         </div>

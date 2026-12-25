@@ -21,6 +21,7 @@ import {
 import { toolCopy, tools, type Tool } from "@/config/tools";
 import type { Locale } from "@/lib/i18n/config";
 import { applyAudienceCopy, type AudienceDictionary } from "../lib/audience-mapper";
+import { MobilePersonaSwitcher, MobileToolkitGroupFilter } from "./mobile-toolkit-nav";
 import styles from "../job-seekers-toolkit.module.css";
 
 const copy = {
@@ -177,6 +178,11 @@ export function JobSeekersToolkitPage({
 
   return (
     <div className={`page-width ${styles.page}`}>
+      <MobilePersonaSwitcher
+        currentSlug={audience.slug}
+        audiences={audiences}
+        locale={locale}
+      />
       <Link href="/#toolkits" className={styles.back}>
         <ArrowLeft size={15} />
         {c.allToolkits}
@@ -258,57 +264,72 @@ export function JobSeekersToolkitPage({
           </nav>
         </div>
 
-        <div className={styles.stagesGrid}>
-          {c.stages.map((stage, index) => {
-            const StageIcon = stage.icon;
-            const stageId = `application-stage-${index + 1}`;
-            const stageTools = stage.slugs.flatMap((slug) => {
-              const found = toolMap.get(slug);
-              return found ? [toolCopy(found, locale)] : [];
-            });
-            return (
-              <article
-                key={stageId}
-                id={stageId}
-                aria-labelledby={`${stageId}-title`}
-                className={styles.stageCard}
-                data-featured={"featured" in stage && stage.featured ? "true" : undefined}
-              >
-                <div className={styles.stageTop}>
-                  <div>
-                    <span className={styles.stageStep}>{stage.step}</span>
-                    <h3 id={`${stageId}-title`} className={styles.stageTitle}>
-                      {stage.title}
-                    </h3>
-                    <p className={styles.stageDesc}>{stage.description}</p>
+        <MobileToolkitGroupFilter
+          accent="orange"
+          locale={locale}
+          ariaLabel={c.stagesLabel}
+          groups={c.stages.map((stage, index) => ({
+            slot: String(index),
+            label: stage.step,
+            anchorId: `application-stage-${index + 1}`,
+            count: stage.slugs.filter((slug) => toolMap.has(slug)).length,
+          }))}
+        >
+          <div className={styles.stagesGrid}>
+            {c.stages.map((stage, index) => {
+              const StageIcon = stage.icon;
+              const stageId = `application-stage-${index + 1}`;
+              const stageTools = stage.slugs.flatMap((slug) => {
+                const found = toolMap.get(slug);
+                return found ? [toolCopy(found, locale)] : [];
+              });
+              return (
+                <article
+                  key={stageId}
+                  id={stageId}
+                  data-group-slot={String(index)}
+                  aria-labelledby={`${stageId}-title`}
+                  className={styles.stageCard}
+                  data-featured={
+                    "featured" in stage && stage.featured ? "true" : undefined
+                  }
+                >
+                  <div className={styles.stageTop}>
+                    <div>
+                      <span className={styles.stageStep}>{stage.step}</span>
+                      <h3 id={`${stageId}-title`} className={styles.stageTitle}>
+                        {stage.title}
+                      </h3>
+                      <p className={styles.stageDesc}>{stage.description}</p>
+                    </div>
+                    <span className={styles.stageIcon} aria-hidden="true">
+                      <StageIcon size={23} />
+                    </span>
                   </div>
-                  <span className={styles.stageIcon} aria-hidden="true">
-                    <StageIcon size={23} />
-                  </span>
-                </div>
-                <ul className={styles.toolLinkList}>
-                  {stageTools.map((tool, toolIndex) => (
-                    <li
-                      key={tool.slug}
-                      className={toolIndex === 0 ? styles.featuredTool : undefined}
-                    >
-                      <Link href={`/tools/${tool.slug}`} className={styles.toolRowLink}>
-                        <span className={styles.toolRowIcon} aria-hidden="true">
-                          <ToolIcon name={tool.icon} size={toolIndex === 0 ? 20 : 16} />
-                        </span>
-                        <span className={styles.toolRowCopy}>
-                          <strong>{tool.name}</strong>
-                          {toolIndex === 0 && <small>{tool.description}</small>}
-                        </span>
-                        <ArrowUpRight size={15} aria-hidden="true" />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            );
-          })}
-        </div>
+                  <ul className={styles.toolLinkList}>
+                    {stageTools.map((tool, toolIndex) => (
+                      <li
+                        key={tool.slug}
+                        className={toolIndex === 0 ? styles.featuredTool : undefined}
+                      >
+                        <Link href={`/tools/${tool.slug}`} className={styles.toolRowLink}>
+                          <span className={styles.toolRowIcon} aria-hidden="true">
+                            <ToolIcon name={tool.icon} size={toolIndex === 0 ? 20 : 16} />
+                          </span>
+                          <span className={styles.toolRowCopy}>
+                            <strong>{tool.name}</strong>
+                            {toolIndex === 0 && <small>{tool.description}</small>}
+                          </span>
+                          <ArrowUpRight size={15} aria-hidden="true" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              );
+            })}
+          </div>
+        </MobileToolkitGroupFilter>
       </section>
 
       <section className={styles.workflowsBand} aria-labelledby="application-workflows">

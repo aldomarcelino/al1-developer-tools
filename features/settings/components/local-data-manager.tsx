@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Database, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, Database, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -127,27 +127,39 @@ export function LocalDataManager() {
   };
 
   return (
-    <section className={styles.row} aria-labelledby="setting-local-data-label">
+    <section
+      className={`${styles.row} ${styles.rowInlineAction}`}
+      aria-labelledby="setting-local-data-label"
+    >
       <div className={styles.info}>
         <h2 id="setting-local-data-label" className={styles.label}>
-          {t.settings.localDataLabel}
+          <span className={styles.mobileRowIcon} data-tone="lilac" aria-hidden="true">
+            <Database size={16} />
+          </span>
+          <span>{t.settings.localDataLabel}</span>
         </h2>
         <p className={styles.description}>{copy.description}</p>
       </div>
-      <button
-        type="button"
-        className={styles.actionButton}
-        aria-haspopup="dialog"
-        disabled={deleting}
-        onClick={() => {
-          dismissSnackbar();
-          setEntries(undefined);
-          setOpen(true);
-        }}
-      >
-        <Database size={14} aria-hidden="true" />
-        {copy.open}
-      </button>
+      <div className={styles.controlGroup}>
+        <button
+          type="button"
+          className={`${styles.actionButton} ${styles.mobileInlinePill}`}
+          aria-haspopup="dialog"
+          disabled={deleting}
+          onClick={() => {
+            dismissSnackbar();
+            setEntries(undefined);
+            setOpen(true);
+          }}
+        >
+          <Database size={14} className={styles.desktopBtnIcon} aria-hidden="true" />
+          <span className={styles.desktopBtnLabel}>{copy.open}</span>
+          <span className={styles.mobileBtnLabel}>
+            {locale === "id" ? "Kelola" : "Manage"}
+          </span>
+          <ChevronRight size={14} className={styles.mobileBtnIcon} aria-hidden="true" />
+        </button>
+      </div>
 
       <ModalDialog
         open={open}

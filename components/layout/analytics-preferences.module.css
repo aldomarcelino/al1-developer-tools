@@ -119,6 +119,42 @@
     bottom: calc(84px + env(safe-area-inset-bottom));
   }
 
+  .settings {
+    padding: 13px 14px;
+    gap: 10px;
+  }
+
+  .settings > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .settings h2 {
+    font-size: 14.5px;
+    font-weight: 750;
+    letter-spacing: -0.015em;
+    margin: 0;
+  }
+
+  .settings p {
+    display: none;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+
+  .actions button {
+    width: 100%;
+    justify-content: center;
+    min-height: 42px;
+  }
+
   .choices label,
   .choices button {
     min-height: 44px;

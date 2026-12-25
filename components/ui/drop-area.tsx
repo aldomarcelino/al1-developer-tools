@@ -56,6 +56,9 @@ const DEFAULT_MASCOTS = [
   "/mascot/ramu-mahasiswa-v2.webp",
   "/mascot/ramu-jobseeker.webp",
   "/mascot/ramu-designer.webp",
+  "/mascot/ramu-tool-master-v2.webp",
+  "/mascot/ramu-learning-v2.webp",
+  "/mascot/ramu-loading.webp",
 ] as const;
 
 const MIME_FORMAT_MAP: Record<string, string> = {

@@ -22,6 +22,16 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+.mobileGuideShell,
+.mobileGuideContent {
+  display: contents;
+}
+
+.mobileGuideToggle,
+.limitationsBlock {
+  display: none;
+}
+
 .guide,
 .details {
   min-width: 0;
@@ -115,8 +125,125 @@
 @media (max-width: 640px) {
   :global(.tool-context):where(.scope, .scope *) {
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-    padding-top: 24px;
-    padding-bottom: 32px;
+    gap: 16px;
+    margin-top: 18px;
+    padding-top: 18px;
+    padding-bottom: 24px;
+  }
+
+  .mobileGuideShell {
+    display: block;
+    border: 1px solid var(--outline);
+    border-radius: 18px;
+    background: var(--surface);
+    overflow: hidden;
+    scroll-margin-top: calc(64px + env(safe-area-inset-top, 0px));
+  }
+
+  .mobileGuideToggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 52px;
+    padding: 10px 14px;
+    color: var(--text);
+    text-align: left;
+  }
+
+  .mobileGuideToggle:active {
+    background: var(--control-hover-bg);
+  }
+
+  .mobileGuideIcon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border-radius: 9px;
+    border: 1px solid var(--ink);
+    background: var(--palette-lilac);
+    color: var(--ink);
+  }
+
+  .mobileGuideTitle {
+    flex: 1;
+    min-width: 0;
+    font-size: 13.5px;
+    font-weight: 750;
+    line-height: 1.25;
+  }
+
+  .mobileGuideChevron {
+    flex: none;
+    color: var(--muted);
+    transition: transform 180ms ease;
+  }
+
+  .mobileGuideShell[data-open="true"] .mobileGuideChevron {
+    transform: rotate(180deg);
+  }
+
+  .mobileGuideContent {
+    display: none;
+    padding: 0 14px 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .mobileGuideShell[data-open="true"] .mobileGuideContent {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 14px;
+  }
+
+  .guide h2 {
+    display: none;
+  }
+
+  .guide ol {
+    margin-bottom: 14px;
+    line-height: 1.65;
+  }
+
+  .limitationsBlock {
+    display: block;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .desktopLimitations {
+    display: none;
+  }
+
+  .details nav {
+    margin-top: 0;
+  }
+
+  .details nav + nav {
+    margin-top: 14px;
+  }
+
+  :global(.tool-context nav > div):where(.scope, .scope *) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    margin-inline: -12px;
+    padding: 2px 12px;
+    gap: 8px;
+  }
+
+  :global(.tool-context nav > div::-webkit-scrollbar):where(.scope, .scope *) {
+    display: none;
+  }
+
+  :global(.tool-context nav a):where(.scope, .scope *) {
+    flex: none;
+    min-height: 40px;
+    padding: 6px 8px 6px 13px;
+    gap: 10px;
+    white-space: nowrap;
   }
 }

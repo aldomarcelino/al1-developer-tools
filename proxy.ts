@@ -24,11 +24,12 @@ export function proxy(request: NextRequest) {
   if (latexRuntime || videoRuntime) response.headers.set("X-Frame-Options", "SAMEORIGIN");
   // HTML and its nonce must never be shared between requests by a CDN.
   response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set("Vary", "Accept-Language");
   return response;
 }
 
 export const config = {
   matcher: [
-    "/((?!_next/|favicon.ico|icon.svg|apple-icon.png|robots.txt|sitemap.xml|brand/|previews/|audio/|supertonic/|ffmpeg/|wasm/|vendor/background-remover-1/|vendor/pdf-to-word-ocr-7\\.0\\.0/|vendor/c2pa-web-0\\.17\\.3/|social-preview|playground-sandbox\\.html).*)",
+    "/((?!_next/|favicon.ico|icon.svg|apple-icon.png|manifest.webmanifest|robots.txt|sitemap.xml|brand/|previews/|audio/|supertonic/|ffmpeg/|wasm/|vendor/background-remover-1/|vendor/pdf-to-word-ocr-7\\.0\\.0/|vendor/c2pa-web-0\\.17\\.3/|social-preview|playground-sandbox\\.html).*)",
   ],
 };

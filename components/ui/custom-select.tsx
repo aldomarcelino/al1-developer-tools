@@ -49,6 +49,7 @@ export function CustomSelect({
   const popup = useRef<HTMLDivElement>(null);
   const search = useRef({ value: "", time: 0 });
   const [open, setOpen] = useState(false);
+  const [isMobileSheet, setIsMobileSheet] = useState(false);
   const [portal, setPortal] = useState<Element | null>(null);
   const [active, setActive] = useState(0);
   const [position, setPosition] = useState({
@@ -63,6 +64,7 @@ export function CustomSelect({
   function show(index = selected >= 0 ? selected : 0) {
     if (disabled) return;
     setActive(index);
+    setIsMobileSheet(window.matchMedia("(max-width: 640px)").matches);
     setPortal(
       trigger.current?.closest(
         'dialog, [role="dialog"][aria-modal="true"], :fullscreen'
@@ -207,36 +209,53 @@ export function CustomSelect({
       {expanded &&
         portal &&
         createPortal(
-          <div
-            ref={popup}
-            id={`${id}-listbox`}
-            role="listbox"
-            aria-label={name}
-            className={`select-dropdown ${fieldStyles.popup}`}
-            data-field-variant={variant}
-            style={position}
-          >
-            {options.map((option, index) => (
+          <>
+            {isMobileSheet ? (
               <div
-                key={option.value}
-                id={`${id}-option-${index}`}
-                role="option"
-                aria-selected={option.value === value}
-                aria-disabled={option.disabled || undefined}
-                className={`select-option${option.value === value ? " selected" : ""}${active === index ? " is-active" : ""}${option.disabled ? " is-disabled" : ""}`}
-                onPointerMove={() => !option.disabled && setActive(index)}
-                onPointerDown={(event) => event.preventDefault()}
-                onClick={() => choose(index)}
-              >
-                <span>{option.label}</span>
-                {option.value === value ? (
-                  <Check size={15} className="option-check" aria-hidden="true" />
-                ) : (
-                  <span className="select-check-space" />
-                )}
+                className="select-mobile-backdrop"
+                aria-hidden="true"
+                onClick={() => setOpen(false)}
+              />
+            ) : null}
+            <div
+              ref={popup}
+              id={`${id}-listbox`}
+              role="listbox"
+              aria-label={name}
+              className={`select-dropdown ${fieldStyles.popup}${isMobileSheet ? " select-dropdown-sheet" : ""}`}
+              data-field-variant={variant}
+              style={isMobileSheet ? undefined : position}
+            >
+              {isMobileSheet ? (
+                <div className="select-sheet-top" aria-hidden="true">
+                  <span className="select-sheet-handle" />
+                  <span className="select-sheet-title">{name}</span>
+                </div>
+              ) : null}
+              <div className="select-options-list">
+                {options.map((option, index) => (
+                  <div
+                    key={option.value}
+                    id={`${id}-option-${index}`}
+                    role="option"
+                    aria-selected={option.value === value}
+                    aria-disabled={option.disabled || undefined}
+                    className={`select-option${option.value === value ? " selected" : ""}${active === index ? " is-active" : ""}${option.disabled ? " is-disabled" : ""}`}
+                    onPointerMove={() => !option.disabled && setActive(index)}
+                    onPointerDown={(event) => event.preventDefault()}
+                    onClick={() => choose(index)}
+                  >
+                    <span>{option.label}</span>
+                    {option.value === value ? (
+                      <Check size={15} className="option-check" aria-hidden="true" />
+                    ) : (
+                      <span className="select-check-space" />
+                    )}
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>,
+            </div>
+          </>,
           portal
         )}
     </div>

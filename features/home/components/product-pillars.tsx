@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n/context";
 import {
   ArrowRight,
@@ -184,6 +185,9 @@ const topToolCards = [
 
 export function ProductPillars() {
   const { locale, t } = useI18n();
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const rafRef = useRef<number | null>(null);
   const translatedCards = [
     {
       ...topToolCards[0],
@@ -211,9 +215,61 @@ export function ProductPillars() {
       description: t.home.pillars.developersDesc,
     },
   ];
+
+  const syncActiveSlide = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const slides = Array.from(track.children) as HTMLElement[];
+    if (!slides.length) return;
+    const trackLeft = track.scrollLeft;
+    let closest = 0;
+    let minDistance = Infinity;
+    slides.forEach((slide, idx) => {
+      const distance = Math.abs(slide.offsetLeft - trackLeft - 12);
+      if (distance < minDistance) {
+        minDistance = distance;
+        closest = idx;
+      }
+    });
+    setActiveIndex((prev) => (prev === closest ? prev : closest));
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const handleTrackScroll = () => {
+    if (rafRef.current !== null) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      syncActiveSlide();
+    });
+  };
+
+  const scrollToSlide = (index: number) => {
+    const track = trackRef.current;
+    const slide = track?.children[index] as HTMLElement | undefined;
+    if (!track || !slide) return;
+    setActiveIndex(index);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    track.scrollTo({
+      left: Math.max(0, slide.offsetLeft - 12),
+      behavior: reduced ? "instant" : "smooth",
+    });
+  };
+
   return (
-    <div className="page-width">
-      <div className={styles.pillars}>
+    <section
+      className={`page-width ${styles.pillarsSection}`}
+      aria-label={locale === "id" ? "Alat unggulan" : "Featured tools"}
+    >
+      <div className={styles.pillarsMobileHeader}>
+        <h2>{locale === "id" ? "Alat Unggulan" : "Featured Tools"}</h2>
+        <span>{locale === "id" ? "Geser →" : "Swipe →"}</span>
+      </div>
+      <div ref={trackRef} className={styles.pillars} onScroll={handleTrackScroll}>
         {translatedCards.map((card) => (
           <Link
             key={card.id}
@@ -238,6 +294,24 @@ export function ProductPillars() {
           </Link>
         ))}
       </div>
-    </div>
+      <div
+        className={styles.carouselDots}
+        role="tablist"
+        aria-label={locale === "id" ? "Pilih kartu unggulan" : "Choose featured slide"}
+      >
+        {translatedCards.map((card, index) => (
+          <button
+            key={card.id}
+            type="button"
+            className={styles.carouselDot}
+            aria-label={`${card.title} (${index + 1} / ${translatedCards.length})`}
+            aria-current={activeIndex === index ? "true" : undefined}
+            onClick={() => scrollToSlide(index)}
+          >
+            <span aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }

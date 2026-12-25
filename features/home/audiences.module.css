@@ -27,6 +27,10 @@
   color: var(--muted);
 }
 
+.mobileRolePills {
+  display: none;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -199,12 +203,152 @@
 }
 
 @media (max-width: 640px) {
+  .section {
+    order: 4;
+    padding-top: 8px;
+    padding-bottom: 24px;
+    scroll-margin-top: 72px;
+  }
+
+  .header {
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+
+  .title {
+    font-size: 20px;
+    letter-spacing: -0.035em;
+  }
+
+  .subtitle {
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  .mobileRolePills {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 -12px 12px;
+    padding: 2px 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .mobileRolePills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobileRolePill {
+    --pill-accent: var(--palette-lime);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: var(--radius-button);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease,
+      transform 120ms ease;
+  }
+
+  .mobileRolePill[data-accent="orange"] {
+    --pill-accent: var(--palette-orange);
+  }
+
+  .mobileRolePill[data-accent="lilac"] {
+    --pill-accent: var(--palette-lilac);
+  }
+
+  .mobileRolePill[data-accent="green"] {
+    --pill-accent: var(--palette-green);
+  }
+
+  .mobileRolePill[aria-selected="true"] {
+    background: var(--pill-accent);
+    border-color: var(--ink);
+    color: var(--ink);
+    font-weight: 800;
+  }
+
+  .mobileRolePill:active {
+    transform: scale(0.95);
+  }
+
   .grid {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    gap: 12px;
+    padding: 2px 12px 6px;
+    margin-inline: -12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 12px;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
+  }
+
+  .grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .card {
+    flex: 0 0 86%;
+    scroll-snap-align: start;
+    border-radius: 20px;
+  }
+
+  .cardBanner {
+    padding: 11px 14px;
+  }
+
+  .cardBody {
+    padding: 14px;
+  }
+
+  .cardTitle {
+    font-size: 16.5px;
+    margin-bottom: 5px;
+  }
+
+  .cardDesc {
+    font-size: 12.5px;
+    margin-bottom: 12px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .toolLinks {
+    margin-bottom: 12px;
+    gap: 5px;
+  }
+
+  .toolLink {
+    min-height: 36px;
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .exploreLink {
+    min-height: 42px;
+    font-size: 13px;
   }
 }
 
-@media (max-width: 640px), (pointer: coarse) {
+@media (pointer: coarse) and (min-width: 641px) {
   .toolLink {
     min-height: 40px;
     padding: 6px 12px;

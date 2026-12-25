@@ -912,92 +912,115 @@
 }
 @media (max-width: 640px) {
   :global(.tool-grid):where(.scope, .scope *) {
-    gap: 12px;
-  }
-}
-@media (max-width: 640px) {
-  :global(.tool-card):where(.scope, .scope *) {
-    padding: 15px 16px;
-    min-height: 0;
-    border-radius: 17px;
-  }
-}
-@media (max-width: 640px) {
-  :global(.card-top):where(.scope, .scope *) {
-    margin-bottom: 10px;
-  }
-}
-@media (max-width: 640px) {
-  :global(.tool-card .tool-icon):where(.scope, .scope *) {
-    width: 38px;
-    height: 38px;
-  }
-  :global(.tool-card .tool-icon svg):where(.scope, .scope *) {
-    width: 20px;
-    height: 20px;
-  }
-}
-@media (max-width: 640px) {
-  :global(.tool-card h3):where(.scope, .scope *) {
-    font-size: 15.5px;
-    line-height: 1.3;
-    letter-spacing: -0.025em;
-  }
-}
-@media (max-width: 640px) {
-  :global(.tool-card > p):where(.scope, .scope *) {
-    font-size: 13px;
-    line-height: 1.5;
-    margin-top: 4px;
-    margin-bottom: 10px;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: 1px solid var(--outline);
+    border-radius: 20px;
+    background: var(--surface);
     overflow: hidden;
   }
-}
-@media (max-width: 640px) {
+  :global(.tool-card):where(.scope, .scope *) {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto;
+    column-gap: 12px;
+    row-gap: 3px;
+    align-items: center;
+    padding: 13px 14px;
+    min-height: 70px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  :global(.tool-card + .tool-card):where(.scope, .scope *) {
+    border-top: 1px solid var(--border);
+  }
+  :global(.tool-card:hover):where(.scope, .scope *) {
+    transform: none;
+    box-shadow: none;
+  }
+  :global(.tool-card:active):where(.scope, .scope *) {
+    background: var(--control-hover-bg);
+  }
+  :global(.card-top):where(.scope, .scope *) {
+    display: contents;
+  }
+  :global(.tool-card .tool-icon):where(.scope, .scope *) {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    align-self: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+  :global(.tool-card .tool-icon svg):where(.scope, .scope *) {
+    width: 21px;
+    height: 21px;
+  }
+  :global(.tool-card h3):where(.scope, .scope *) {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 14.5px;
+    font-weight: 750;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :global(.tool-card > p):where(.scope, .scope *) {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    overflow: hidden;
+  }
   :global(.card-highlights):where(.scope, .scope *) {
-    margin-bottom: 10px;
-    gap: 5px;
+    grid-column: 2;
+    grid-row: 3;
+    margin: 3px 0 0;
+    gap: 4px;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow: hidden;
   }
   :global(.card-highlight-chip):where(.scope, .scope *) {
-    font-size: 11px;
-    padding: 3px 8px;
+    display: block;
+    font-size: 10px;
+    padding: 2px 7px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    max-width: 100%;
   }
-}
-@media (max-width: 640px) {
+  :global(.card-highlight-chip:nth-child(n + 3)):where(.scope, .scope *) {
+    display: none;
+  }
   :global(.card-bottom):where(.scope, .scope *) {
-    font-size: 11.5px;
-    padding: 10px 0 0;
+    display: none;
   }
-}
-@media (max-width: 640px) {
-  :global(.ready):where(.scope, .scope *) {
-    gap: 5px;
-    font-size: 12px;
-    font-weight: 650;
-  }
-}
-@media (max-width: 640px) {
-  :global(.ready svg):where(.scope, .scope *) {
-    width: 13px;
-  }
-}
-@media (max-width: 640px) {
-  :global(.coming-soon):where(.scope, .scope *) {
-    font-size: 11px;
-  }
-}
-@media (max-width: 640px) {
   :global(.featured):where(.scope, .scope *) {
-    font-size: 10.5px;
-    padding: 3px 9px;
+    grid-column: 3;
+    grid-row: 1 / 4;
+    align-self: center;
+    font-size: 9.5px;
+    font-weight: 750;
+    padding: 3px 7px;
+    white-space: nowrap;
   }
-}
-@media (max-width: 640px) {
   :global(.card-arrow):where(.scope, .scope *) {
-    width: 17px;
+    grid-column: 3;
+    grid-row: 1 / 4;
+    align-self: center;
+    width: 16px;
   }
 }
 @media (max-width: 640px) {
@@ -1058,41 +1081,90 @@
   }
 }
 @media (max-width: 640px) {
-  :global(.principles):where(.scope, .scope *) {
-    grid-template-columns: 1fr;
-    gap: 38px;
-    padding-top: 47px;
-    padding-bottom: 47px;
+  .scope:global(.home) {
+    display: flex;
+    flex-direction: column;
   }
-}
-@media (max-width: 640px) {
+  :global(.principles):where(.scope, .scope *) {
+    order: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding-top: 22px;
+    padding-bottom: 28px;
+  }
+  :global(.principles-intro):where(.scope, .scope *) {
+    display: contents;
+  }
+  :global(.principles-heading-block):where(.scope, .scope *) {
+    order: 1;
+  }
   :global(.principles-intro .eyebrow):where(.scope, .scope *) {
     font-size: 11px;
   }
-}
-@media (max-width: 640px) {
   :global(.principles-intro h2):where(.scope, .scope *) {
-    font-size: 35px;
-    letter-spacing: -1.4px;
+    font-size: 22px;
+    line-height: 1.15;
+    letter-spacing: -0.04em;
   }
-}
-@media (max-width: 640px) {
   :global(.principles-intro p):where(.scope, .scope *) {
     font-size: 13px;
-    max-width: 380px;
-    margin-top: 17px;
+    line-height: 1.5;
+    max-width: none;
+    margin-top: 6px;
   }
-}
-@media (max-width: 640px) {
-  :global(.principles .button):where(.scope, .scope *) {
-    min-height: 44px;
-    font-size: 12px;
-    margin-top: 22px;
-  }
-}
-@media (max-width: 640px) {
   :global(.principles-list):where(.scope, .scope *) {
-    gap: 24px;
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: 1px solid var(--outline);
+    border-radius: 20px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  :global(.principles-list > div):where(.scope, .scope *) {
+    padding: 15px 15px 15px 62px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  :global(.principles-list > div + div):where(.scope, .scope *) {
+    border-top: 1px solid var(--border);
+  }
+  :global(.principle-icon):where(.scope, .scope *) {
+    left: 14px;
+    top: 15px;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--ink);
+    border-radius: 10px;
+  }
+  :global(.principles-list > div:nth-child(2) .principle-icon):where(.scope, .scope *) {
+    background: var(--palette-orange);
+  }
+  :global(.principles-list > div:nth-child(3) .principle-icon):where(.scope, .scope *) {
+    background: var(--palette-lilac);
+  }
+  :global(.principles h3):where(.scope, .scope *) {
+    font-size: 14.5px;
+    font-weight: 750;
+    line-height: 1.25;
+  }
+  :global(.principles-list p):where(.scope, .scope *) {
+    font-size: 12.5px;
+    line-height: 1.5;
+    margin-top: 4px;
+  }
+  :global(.principles .button):where(.scope, .scope *) {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    min-height: 46px;
+    font-size: 13.5px;
+    font-weight: 750;
+    margin-top: 0;
   }
 }
 @media (max-width: 640px) {

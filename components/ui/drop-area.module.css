@@ -673,38 +673,75 @@
 }
 @media (max-width: 640px) {
   .root {
-    padding: 20px 16px;
-    gap: 16px;
+    padding: 18px 16px;
+    gap: 14px;
+    border-radius: 20px;
+    border-style: dashed;
+    background-image: none;
+  }
+  .root:active:not([data-disabled="true"]) {
+    transform: scale(0.99);
   }
   .intro {
     flex-basis: 100%;
+    gap: 12px;
+  }
+  .icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+  .title {
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  .description {
+    margin-top: 3px;
+    font-size: 12.5px;
+    line-height: 1.45;
   }
   .actions {
     width: 100%;
   }
   .actions :global(.action-button) {
-    min-height: 44px;
+    flex: 1 1 auto;
+    min-height: 46px;
+    justify-content: center;
+    font-size: 13.5px;
   }
   .stacked {
-    padding: 28px 18px 24px;
+    padding: 24px 16px 20px;
   }
   .stacked .intro {
     flex-basis: auto;
   }
-  .geoTypeBadge,
-  .geoCornerLime,
-  .geoCornerGreen,
-  .geoInkRing,
+  .stacked .icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+  }
+  .stacked .title {
+    font-size: 20px;
+  }
+  .stacked .description {
+    font-size: 13px;
+    margin-top: 5px;
+  }
+  .footerBar {
+    margin-top: 4px;
+    padding-top: 12px;
+    gap: 8px;
+  }
+  .frameHandles,
+  .geoShapes,
   .connector {
     display: none;
   }
-  .geoShapes {
-    opacity: 0.32;
-  }
   .stacked .mascotImage {
-    width: 100px;
+    width: 84px;
     right: 6px;
     bottom: -4px;
+    opacity: 0.14;
   }
 }
 @media (prefers-reduced-motion: reduce) {

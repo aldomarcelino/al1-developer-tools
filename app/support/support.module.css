@@ -1023,51 +1023,138 @@
   }
 }
 
-@media (max-width: 490px) {
+@media (max-width: 640px) {
   .page {
-    gap: 18px;
+    gap: 16px;
+    padding-block: 10px 28px;
   }
 
-  .hero,
-  .payment {
-    padding: 16px;
+  .top {
+    gap: 14px;
+  }
+
+  .hero {
+    padding: 14px;
+    gap: 12px;
+    border-radius: 20px;
+  }
+
+  .eyebrow {
+    display: none;
+  }
+
+  .heroCopy {
+    order: 2;
+  }
+
+  .hero h1 {
+    max-width: none;
+    margin: 0 0 6px;
+    font-size: clamp(22px, 6.4vw, 27px);
+    line-height: 1.12;
+    letter-spacing: -0.04em;
   }
 
   .lead {
-    font-size: 13px;
+    display: none;
   }
 
   .trust {
-    margin-top: 11px;
+    margin-top: 2px;
+    font-size: 12px;
+    gap: 7px;
+  }
+
+  .trustBadge {
+    width: 22px;
+    height: 22px;
   }
 
   .art {
-    grid-template-columns: 116px minmax(0, 1fr);
+    order: 1;
+    grid-template-columns: 102px minmax(0, 1fr);
     justify-content: stretch;
+    align-items: center;
     gap: 10px;
-    height: 152px;
-    padding: 8px 12px 0 6px;
+    height: 118px;
+    padding: 6px 12px 0 8px;
+    border-radius: 14px;
+    box-shadow: 0 2px 0 var(--ink);
   }
 
   .mascotMotion {
-    width: 112px;
+    width: 98px;
   }
 
   .bubbleSlot {
     width: 100%;
+    padding-bottom: 0;
   }
 
   .speechBubble {
     max-width: 100%;
-    padding: 9px 11px;
+    padding: 8px 11px;
+    border-radius: 13px;
+    box-shadow: 0 2px 0 var(--ink);
   }
 
   .speechBubble p {
     font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .payment {
+    padding: 14px;
+    gap: 16px;
+    border-radius: 20px;
+  }
+
+  .amounts legend,
+  .paymentSection h2,
+  .impact h2,
+  .other h2 {
+    margin: 0 0 10px;
+    font-size: 17px;
+    letter-spacing: -0.03em;
+  }
+
+  .choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .choice {
+    min-height: 84px;
+    padding: 10px 8px;
+    gap: 3px;
+    border-radius: 14px;
+  }
+
+  .choiceIllustration {
+    width: 34px;
+    height: 34px;
+  }
+
+  .choicePrimary {
+    font-size: 14px;
+  }
+
+  .choiceSecondary {
+    font-size: 11px;
+  }
+
+  .choiceDetails {
+    margin-top: 8px;
+    gap: 8px;
+  }
+
+  .choiceDetails p {
+    font-size: 11.5px;
   }
 
   .customPanel {
     padding: 10px 12px;
+    border-radius: 12px;
   }
 
   .customAmount[data-field-variant="inline"] {
@@ -1076,28 +1163,157 @@
     font-size: 16px;
   }
 
-  .methodRow {
-    grid-template-columns: 48px minmax(0, 1fr);
-    row-gap: 10px;
+  .methods {
+    gap: 8px;
   }
 
-  .methodRow .methodAction,
-  .previewLabel {
-    grid-column: 2;
-    justify-self: start;
+  .methodPrimary {
+    padding: 13px;
+    border-radius: 16px;
+  }
+
+  .methodPrimary .methodRow {
+    grid-template-columns: 44px minmax(0, 1fr);
+    row-gap: 10px;
+    column-gap: 10px;
+  }
+
+  .methodPrimary .methodAction {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 46px;
+    justify-content: center;
+    font-size: 13.5px;
+  }
+
+  .methodSecondary {
+    padding: 11px 12px;
+    border-radius: 14px;
+  }
+
+  .methodSecondary .methodRow {
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    column-gap: 10px;
+    row-gap: 0;
+  }
+
+  .methodSecondary .methodCopy p {
+    display: none;
+  }
+
+  .methodSecondary .methodAction,
+  .methodSecondary .previewLabel {
+    grid-column: 3;
+    justify-self: end;
+    min-height: 36px;
+    padding: 6px 12px;
   }
 
   .providerMark {
-    width: 48px;
-    height: 42px;
+    width: 44px;
+    height: 38px;
+    padding: 5px;
+    border-radius: 10px;
+  }
+
+  .methodSecondary .providerMark {
+    width: 42px;
+    height: 36px;
   }
 
   .providerMark[data-provider="qris"] img {
-    width: 36px;
+    width: 34px;
   }
 
-  .impact li {
-    padding: 14px;
+  .providerMark[data-provider="trakteer"] img {
+    width: 24px;
+    height: 24px;
+  }
+
+  .providerMark[data-provider="buymeacoffee"] img {
+    width: 18px;
+    height: 26px;
+  }
+
+  .payment .paymentNote {
+    margin-block-start: 10px;
+    font-size: 11.5px;
+  }
+
+  /* Compact inset-grouped Impact card */
+  .impact ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: 1px solid var(--outline);
+    border-radius: 20px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .impact li,
+  .impact li[data-impact="hosting"],
+  .impact li[data-impact="maintenance"],
+  .impact li[data-impact="newTools"] {
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .impact li + li {
+    border-top: 1px solid var(--border);
+  }
+
+  .impactIcon {
+    flex: 0 0 38px;
+    height: 38px;
+    border-radius: 11px;
+    box-shadow: none;
+  }
+
+  .impactIcon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .impactBody h3 {
+    margin-bottom: 2px;
+    font-size: 14px;
+  }
+
+  .impactBody p {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  /* Compact 2x2 Community Actions grid */
+  .other {
+    padding: 15px 14px;
+    border-radius: 20px;
+  }
+
+  .otherContent p:first-of-type {
+    display: none;
+  }
+
+  .otherLinks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .otherLinks :is(button, a) {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 10px;
+    border-radius: var(--radius-control);
+    font-size: 12.5px;
+    text-align: center;
   }
 }
 

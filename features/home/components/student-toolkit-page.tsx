@@ -18,6 +18,7 @@ import { toolCopy, type Tool } from "@/config/tools";
 import { ToolIcon } from "@/components/cummon/tool-icon";
 import type { Locale } from "@/lib/i18n/config";
 import { applyAudienceCopy, type AudienceDictionary } from "../lib/audience-mapper";
+import { MobilePersonaSwitcher, MobileToolkitGroupFilter } from "./mobile-toolkit-nav";
 import styles from "../student-toolkit.module.css";
 
 const groups = [
@@ -47,14 +48,17 @@ const copy = {
     directory: "Alat sesuai kebutuhan",
     groups: {
       study: {
+        shortLabel: "Belajar",
         title: "Belajar, sains & riset",
         description: "Tulis laporan LaTeX, buat sitasi, plot grafik, dan hitung cepat.",
       },
       writing: {
+        shortLabel: "Tulisan",
         title: "Catatan, tulisan & dokumen",
         description: "Susun catatan Markdown, konversi dokumen, dan periksa jumlah kata.",
       },
       planning: {
+        shortLabel: "Jadwal",
         title: "Jadwal, skripsi & fokus",
         description: "Susun rencana SKS, jadwal kuliah, dan sesi belajar fokus.",
       },
@@ -76,15 +80,18 @@ const copy = {
     directory: "Find tools by task",
     groups: {
       study: {
+        shortLabel: "Study",
         title: "Study, math & research",
         description:
           "Write LaTeX reports, format citations, plot graphs, and run calculations.",
       },
       writing: {
+        shortLabel: "Writing",
         title: "Writing, notes & docs",
         description: "Draft in Markdown, convert study documents, and review drafts.",
       },
       planning: {
+        shortLabel: "Schedule",
         title: "Schedule, thesis & focus",
         description:
           "Plan credits, build class schedules, and time focused study sessions.",
@@ -112,6 +119,11 @@ export function StudentToolkitPage({
 
   return (
     <div className={`page-width ${styles.page}`}>
+      <MobilePersonaSwitcher
+        currentSlug={audience.slug}
+        audiences={audiences}
+        locale={locale}
+      />
       <Link href="/#toolkits" className={styles.back}>
         <ArrowLeft size={16} aria-hidden="true" /> {labels.allToolkits}
       </Link>
@@ -165,41 +177,55 @@ export function StudentToolkitPage({
         aria-labelledby="student-tools-title"
       >
         <h2 id="student-tools-title">{labels.directory}</h2>
-        <div className={styles.groups}>
-          {groups.map(({ id, icon: Icon }) => {
-            const group = labels.groups[id];
-            return (
-              <section
-                key={id}
-                className={styles.group}
-                data-group={id}
-                aria-labelledby={`student-group-${id}`}
-              >
-                <div className={styles.groupHeader}>
-                  <span className={styles.groupIcon}>
-                    <Icon size={23} aria-hidden="true" />
-                  </span>
-                  <h3 id={`student-group-${id}`}>{group.title}</h3>
-                  <p>{group.description}</p>
-                </div>
-                <ul className={styles.toolList}>
-                  {studentToolGroups[id].map((slug) => {
-                    const tool = tools.get(slug);
-                    if (!tool) return null;
-                    return (
-                      <li key={slug}>
-                        <Link href={`/tools/${slug}`} prefetch={false}>
-                          <span>{tool.name}</span>
-                          <ArrowUpRight size={16} aria-hidden="true" />
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            );
-          })}
-        </div>
+        <MobileToolkitGroupFilter
+          accent="lime"
+          locale={locale}
+          ariaLabel={labels.directory}
+          groups={groups.map(({ id }, index) => ({
+            slot: String(index),
+            label: labels.groups[id].shortLabel,
+            anchorId: `student-group-${id}`,
+            count: studentToolGroups[id].filter((slug) => tools.has(slug)).length,
+          }))}
+        >
+          <div className={styles.groups}>
+            {groups.map(({ id, icon: Icon }, index) => {
+              const group = labels.groups[id];
+              return (
+                <section
+                  key={id}
+                  id={`student-group-card-${id}`}
+                  data-group-slot={String(index)}
+                  className={styles.group}
+                  data-group={id}
+                  aria-labelledby={`student-group-${id}`}
+                >
+                  <div className={styles.groupHeader}>
+                    <span className={styles.groupIcon}>
+                      <Icon size={23} aria-hidden="true" />
+                    </span>
+                    <h3 id={`student-group-${id}`}>{group.title}</h3>
+                    <p>{group.description}</p>
+                  </div>
+                  <ul className={styles.toolList}>
+                    {studentToolGroups[id].map((slug) => {
+                      const tool = tools.get(slug);
+                      if (!tool) return null;
+                      return (
+                        <li key={slug}>
+                          <Link href={`/tools/${slug}`} prefetch={false}>
+                            <span>{tool.name}</span>
+                            <ArrowUpRight size={16} aria-hidden="true" />
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              );
+            })}
+          </div>
+        </MobileToolkitGroupFilter>
       </section>
 
       <section className={styles.workflows} aria-labelledby="student-workflows-title">

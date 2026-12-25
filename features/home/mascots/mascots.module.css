@@ -1617,6 +1617,11 @@
 }
 
 @media (max-width: 640px) {
+  .layer,
+  .controlsAnchor {
+    display: none;
+  }
+
   .controlLabel {
     display: none;
   }

@@ -2,6 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useI18n } from "@/lib/i18n/context";
 import { ActionButton, type ActionButtonProps } from "./action-button";
 import styles from "./action-menu.module.css";
 
@@ -44,6 +45,7 @@ export function ActionMenu({
   ariaLabel,
   className = "",
 }: ActionMenuProps) {
+  const { locale } = useI18n();
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
@@ -91,30 +93,49 @@ export function ActionMenu({
       </ActionButton>
 
       {open && (
-        <div
-          id={menuId}
-          role="menu"
-          className={[styles.menu, align === "left" && styles.alignLeft]
-            .filter(Boolean)
-            .join(" ")}
-        >
-          {items.map((item) => (
+        <>
+          <div
+            className={styles.sheetBackdrop}
+            aria-hidden="true"
+            onClick={() => setOpen(false)}
+          />
+          <div
+            id={menuId}
+            role="menu"
+            className={[styles.menu, align === "left" && styles.alignLeft]
+              .filter(Boolean)
+              .join(" ")}
+          >
+            <div className={styles.sheetHandle} aria-hidden="true">
+              <span />
+            </div>
+            <div className={styles.menuList}>
+              {items.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="menuitem"
+                  disabled={item.disabled}
+                  className={styles.item}
+                  onClick={() => {
+                    setOpen(false);
+                    item.onSelect();
+                  }}
+                >
+                  {item.icon}
+                  <span>{item.label}</span>
+                </button>
+              ))}
+            </div>
             <button
-              key={item.id}
               type="button"
-              role="menuitem"
-              disabled={item.disabled}
-              className={styles.item}
-              onClick={() => {
-                setOpen(false);
-                item.onSelect();
-              }}
+              className={styles.sheetCancel}
+              onClick={() => setOpen(false)}
             >
-              {item.icon}
-              <span>{item.label}</span>
+              {locale === "id" ? "Batal" : "Cancel"}
             </button>
-          ))}
-        </div>
+          </div>
+        </>
       )}
     </div>
   );

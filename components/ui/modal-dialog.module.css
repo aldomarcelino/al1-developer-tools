@@ -42,6 +42,14 @@
   }
 }
 
+.sheetTop {
+  flex-shrink: 0;
+}
+
+.sheetHandle {
+  display: none;
+}
+
 .header {
   display: flex;
   align-items: center;
@@ -149,10 +157,42 @@
     border-inline: 0;
     border-bottom: 0;
     box-shadow: 0 -8px 28px color-mix(in srgb, var(--ink) 18%, transparent);
+    transform: translateY(var(--sheet-drag-y, 0px));
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .dialog[data-dragging="true"] {
+    transition: none;
   }
 
   .dialog[open] {
-    animation: modalSheetIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: modalSheetIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .sheetTop {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .sheetHandle {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px 0 4px;
+    background: var(--surface);
+  }
+
+  .sheetHandle > span {
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--border-strong);
+  }
+
+  .header {
+    padding-top: 8px;
   }
 
   .header,
@@ -183,7 +223,7 @@
 @keyframes modalSheetIn {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(28px);
   }
   to {
     opacity: 1;

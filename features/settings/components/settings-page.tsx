@@ -3,7 +3,19 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Globe, Heart, Monitor, Moon, Sun, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Clock,
+  Copy,
+  FileClock,
+  Globe,
+  Heart,
+  Monitor,
+  Moon,
+  Palette,
+  Sun,
+  Trash2,
+} from "lucide-react";
 import { AnalyticsPreferences } from "@/components/layout/analytics-preferences";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Snackbar } from "@/components/ui/snackbar";
@@ -126,6 +138,13 @@ export function SettingsPage({ analyticsAvailable }: { analyticsAvailable: boole
     router.push("/");
   };
 
+  const isId = locale === "id";
+  const groupLabels = {
+    preferences: isId ? "Tampilan & Bahasa" : "Appearance & Language",
+    historyData: isId ? "Riwayat & Data Lokal" : "History & Local Data",
+    privacySupport: isId ? "Privasi & Dukungan" : "Privacy & Support",
+  };
+
   return (
     <div className={`page-width ${styles.page}`}>
       <button
@@ -147,197 +166,275 @@ export function SettingsPage({ analyticsAvailable }: { analyticsAvailable: boole
       </header>
 
       <div className={styles.list}>
-        {/* Language */}
-        <section className={styles.row} aria-labelledby="setting-language-label">
-          <div className={styles.info}>
-            <h2 id="setting-language-label" className={styles.label}>
-              {t.settings.languageLabel}
-            </h2>
-            <p className={styles.description}>
-              {t.settings.languageDescription}
-              {isAutoDetected && (
-                <span className={styles.autoDetectedNote}>
-                  {" "}
-                  ({t.settings.languageAutoNote})
+        <p className={styles.mobileGroupHeading} aria-hidden="true">
+          {groupLabels.preferences}
+        </p>
+        <div className={styles.mobileGroupCard}>
+          {/* Language */}
+          <section className={styles.row} aria-labelledby="setting-language-label">
+            <div className={styles.info}>
+              <h2 id="setting-language-label" className={styles.label}>
+                <span
+                  className={styles.mobileRowIcon}
+                  data-tone="green"
+                  aria-hidden="true"
+                >
+                  <Globe size={16} />
                 </span>
-              )}
-            </p>
-          </div>
-          <div
-            className={styles.languageGrid}
-            role="radiogroup"
-            aria-labelledby="setting-language-label"
-          >
-            {LOCALE_OPTIONS.map(({ value, nativeLabel, shortCode }) => {
-              const active = locale === value;
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  disabled={isChangingLanguage}
-                  onClick={() => handleLanguageSelect(value)}
-                  className={`${styles.languagePill} ${active ? styles.languagePillActive : ""}`}
-                >
-                  <Globe size={14} aria-hidden="true" />
-                  <span lang={value}>{nativeLabel}</span>
-                  <span className={styles.languageCode}>{shortCode}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Theme */}
-        <section className={styles.row} aria-labelledby="setting-theme-label">
-          <div className={styles.info}>
-            <h2 id="setting-theme-label" className={styles.label}>
-              {t.settings.themeLabel}
-            </h2>
-            <p className={styles.description}>{t.settings.themeDescription}</p>
-          </div>
-          <div
-            className={styles.themeGrid}
-            role="radiogroup"
-            aria-labelledby="setting-theme-label"
-          >
-            {themeOptions.map(({ value, label, Icon }) => {
-              const active = theme === value;
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => handleThemeSelect(value)}
-                  className={`${styles.themeCard} ${active ? styles.themeCardActive : ""}`}
-                >
-                  <span className={styles.themeSwatch} aria-hidden="true">
-                    {value === "dark" ? (
-                      <>
-                        <span className={styles.swatchDarkHalf} />
-                        <span className={styles.swatchLightHalf} />
-                      </>
-                    ) : (
-                      <>
-                        <span className={styles.swatchLightHalf} />
-                        <span className={styles.swatchDarkHalf} />
-                      </>
-                    )}
+                <span>{t.settings.languageLabel}</span>
+              </h2>
+              <p className={styles.description}>
+                {t.settings.languageDescription}
+                {isAutoDetected && (
+                  <span className={styles.autoDetectedNote}>
+                    {" "}
+                    ({t.settings.languageAutoNote})
                   </span>
-                  <span className={styles.themeCardLabel}>
-                    <Icon size={13} aria-hidden="true" />
-                    {label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
+                )}
+              </p>
+            </div>
+            <div
+              className={styles.languageGrid}
+              role="radiogroup"
+              aria-labelledby="setting-language-label"
+            >
+              {LOCALE_OPTIONS.map(({ value, nativeLabel, shortCode }) => {
+                const active = locale === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    disabled={isChangingLanguage}
+                    onClick={() => handleLanguageSelect(value)}
+                    className={`${styles.languagePill} ${active ? styles.languagePillActive : ""}`}
+                  >
+                    <Globe size={14} aria-hidden="true" />
+                    <span lang={value}>{nativeLabel}</span>
+                    <span className={styles.languageCode}>{shortCode}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
-        {/* Recent Files */}
-        <section className={styles.row} aria-labelledby="setting-recent-files-label">
-          <div className={styles.info}>
-            <h2 id="setting-recent-files-label" className={styles.label}>
-              {t.settings.recentFilesLabel}
-            </h2>
-            <p className={styles.description}>{t.settings.recentFilesDescription}</p>
-          </div>
-          <div className={styles.controlGroup}>
-            <div className={styles.switchWrap}>
-              <span className={styles.switchState} aria-hidden="true">
-                {recentFilesEnabled ? t.common.on : t.common.off}
-              </span>
+          {/* Theme */}
+          <section className={styles.row} aria-labelledby="setting-theme-label">
+            <div className={styles.info}>
+              <h2 id="setting-theme-label" className={styles.label}>
+                <span
+                  className={styles.mobileRowIcon}
+                  data-tone="lilac"
+                  aria-hidden="true"
+                >
+                  <Palette size={16} />
+                </span>
+                <span>{t.settings.themeLabel}</span>
+              </h2>
+              <p className={styles.description}>{t.settings.themeDescription}</p>
+            </div>
+            <div
+              className={styles.themeGrid}
+              role="radiogroup"
+              aria-labelledby="setting-theme-label"
+            >
+              {themeOptions.map(({ value, label, Icon }) => {
+                const active = theme === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => handleThemeSelect(value)}
+                    className={`${styles.themeCard} ${active ? styles.themeCardActive : ""}`}
+                  >
+                    <span className={styles.themeSwatch} aria-hidden="true">
+                      {value === "dark" ? (
+                        <>
+                          <span className={styles.swatchDarkHalf} />
+                          <span className={styles.swatchLightHalf} />
+                        </>
+                      ) : (
+                        <>
+                          <span className={styles.swatchLightHalf} />
+                          <span className={styles.swatchDarkHalf} />
+                        </>
+                      )}
+                    </span>
+                    <span className={styles.themeCardLabel}>
+                      <Icon size={13} aria-hidden="true" />
+                      {label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+
+        <p className={styles.mobileGroupHeading} aria-hidden="true">
+          {groupLabels.historyData}
+        </p>
+        <div className={styles.mobileGroupCard}>
+          {/* Recent Files */}
+          <section
+            className={`${styles.row} ${styles.rowInlineSwitch}`}
+            aria-labelledby="setting-recent-files-label"
+          >
+            <div className={styles.info}>
+              <h2 id="setting-recent-files-label" className={styles.label}>
+                <span
+                  className={styles.mobileRowIcon}
+                  data-tone="lime"
+                  aria-hidden="true"
+                >
+                  <FileClock size={16} />
+                </span>
+                <span>{t.settings.recentFilesLabel}</span>
+              </h2>
+              <p className={styles.description}>{t.settings.recentFilesDescription}</p>
+            </div>
+            <div className={`${styles.controlGroup} ${styles.inlineActionControls}`}>
               <button
                 type="button"
-                role="switch"
-                aria-checked={recentFilesEnabled}
-                aria-labelledby="setting-recent-files-label"
-                className={styles.switchButton}
-                onClick={handleRecentFilesToggle}
+                className={`${styles.actionButton} ${styles.mobileInlinePill} ${
+                  recentFilesCount === 0 ? styles.mobileHideEmpty : ""
+                }`}
+                disabled={recentFilesCount === 0}
+                onClick={handleClearRecentFiles}
               >
-                <span className={styles.switchThumb} aria-hidden="true" />
+                <Trash2 size={14} aria-hidden="true" />
+                <span>
+                  {t.common.clear}
+                  {recentFilesCount > 0 ? ` (${recentFilesCount})` : ""}
+                </span>
               </button>
+              <div className={styles.switchWrap}>
+                <span className={styles.switchState} aria-hidden="true">
+                  {recentFilesEnabled ? t.common.on : t.common.off}
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={recentFilesEnabled}
+                  aria-labelledby="setting-recent-files-label"
+                  className={styles.switchButton}
+                  onClick={handleRecentFilesToggle}
+                >
+                  <span className={styles.switchThumb} aria-hidden="true" />
+                </button>
+              </div>
             </div>
-            <button
-              type="button"
-              className={styles.actionButton}
-              disabled={recentFilesCount === 0}
-              onClick={handleClearRecentFiles}
-            >
-              <Trash2 size={14} aria-hidden="true" />
-              {t.common.clear}
-            </button>
-          </div>
-        </section>
+          </section>
 
-        {/* Keep Copies of Recent Files */}
-        <section className={styles.row} aria-labelledby="setting-keep-copies-label">
-          <div className={styles.info}>
-            <h2 id="setting-keep-copies-label" className={styles.label}>
-              {t.settings.keepCopiesLabel}
-            </h2>
-            <p className={styles.description}>{t.settings.keepCopiesDescription}</p>
-          </div>
-          <div className={styles.controlGroup}>
-            <div className={styles.switchWrap}>
-              <span className={styles.switchState} aria-hidden="true">
-                {keepFileCopies ? t.common.on : t.common.off}
-              </span>
+          {/* Keep Copies of Recent Files */}
+          <section
+            className={`${styles.row} ${styles.rowInlineSwitch}`}
+            aria-labelledby="setting-keep-copies-label"
+          >
+            <div className={styles.info}>
+              <h2 id="setting-keep-copies-label" className={styles.label}>
+                <span
+                  className={styles.mobileRowIcon}
+                  data-tone="orange"
+                  aria-hidden="true"
+                >
+                  <Copy size={16} />
+                </span>
+                <span>{t.settings.keepCopiesLabel}</span>
+              </h2>
+              <p className={styles.description}>{t.settings.keepCopiesDescription}</p>
+            </div>
+            <div className={styles.controlGroup}>
+              <div className={styles.switchWrap}>
+                <span className={styles.switchState} aria-hidden="true">
+                  {keepFileCopies ? t.common.on : t.common.off}
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={keepFileCopies}
+                  aria-labelledby="setting-keep-copies-label"
+                  className={styles.switchButton}
+                  onClick={handleKeepCopiesToggle}
+                >
+                  <span className={styles.switchThumb} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* Recently Used Tools */}
+          <section
+            className={`${styles.row} ${styles.rowInlineAction}`}
+            aria-labelledby="setting-recent-tools-label"
+          >
+            <div className={styles.info}>
+              <h2 id="setting-recent-tools-label" className={styles.label}>
+                <span
+                  className={styles.mobileRowIcon}
+                  data-tone="green"
+                  aria-hidden="true"
+                >
+                  <Clock size={16} />
+                </span>
+                <span>{t.settings.recentToolsLabel}</span>
+              </h2>
+              <p className={styles.description}>{t.settings.recentToolsDescription}</p>
+            </div>
+            <div className={styles.controlGroup}>
               <button
                 type="button"
-                role="switch"
-                aria-checked={keepFileCopies}
-                aria-labelledby="setting-keep-copies-label"
-                className={styles.switchButton}
-                onClick={handleKeepCopiesToggle}
+                className={`${styles.actionButton} ${styles.mobileInlinePill}`}
+                disabled={recentToolsCount === 0}
+                onClick={() => setConfirmClearTools(true)}
               >
-                <span className={styles.switchThumb} aria-hidden="true" />
+                <Trash2 size={14} aria-hidden="true" />
+                <span className={styles.desktopBtnLabel}>
+                  {t.settings.clearToolHistory}
+                </span>
+                <span className={styles.mobileBtnLabel}>{t.common.clear}</span>
+                {recentToolsCount > 0 ? ` (${recentToolsCount})` : ""}
               </button>
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* Recently Used Tools */}
-        <section className={styles.row} aria-labelledby="setting-recent-tools-label">
-          <div className={styles.info}>
-            <h2 id="setting-recent-tools-label" className={styles.label}>
-              {t.settings.recentToolsLabel}
-            </h2>
-            <p className={styles.description}>{t.settings.recentToolsDescription}</p>
-          </div>
-          <div className={styles.controlGroup}>
-            <button
-              type="button"
-              className={styles.actionButton}
-              disabled={recentToolsCount === 0}
-              onClick={() => setConfirmClearTools(true)}
-            >
-              <Trash2 size={14} aria-hidden="true" />
-              {t.settings.clearToolHistory}
-            </button>
-          </div>
-        </section>
+          <LocalDataManager />
+        </div>
 
-        {analyticsAvailable && <AnalyticsPreferences />}
-        <LocalDataManager />
+        <p className={styles.mobileGroupHeading} aria-hidden="true">
+          {groupLabels.privacySupport}
+        </p>
+        <div className={styles.mobileGroupCard}>
+          {analyticsAvailable && <AnalyticsPreferences />}
 
-        {/* Support */}
-        <section className={styles.row} aria-labelledby="setting-support-label">
-          <div className={styles.info}>
-            <h2 id="setting-support-label" className={styles.label}>
-              {t.support.title}
-            </h2>
-            <p className={styles.description}>{t.settings.supportDescription}</p>
-          </div>
-          <div className={styles.controlGroup}>
-            <Link href="/support" className={styles.supportButton}>
-              <Heart size={15} aria-hidden="true" />
-              {t.settings.supportAction}
-            </Link>
-          </div>
-        </section>
+          {/* Support */}
+          <section
+            className={`${styles.row} ${styles.rowInlineAction}`}
+            aria-labelledby="setting-support-label"
+          >
+            <div className={styles.info}>
+              <h2 id="setting-support-label" className={styles.label}>
+                <span>{t.support.title}</span>
+              </h2>
+              <p className={styles.description}>{t.settings.supportDescription}</p>
+            </div>
+            <div className={styles.controlGroup}>
+              <Link
+                href="/support"
+                className={`${styles.supportButton} ${styles.mobileInlinePill} ${styles.mobileSupportPill}`}
+              >
+                <Heart size={14} aria-hidden="true" />
+                <span className={styles.desktopBtnLabel}>{t.settings.supportAction}</span>
+                <span className={styles.mobileBtnLabel}>
+                  {isId ? "Dukung" : "Support"}
+                </span>
+              </Link>
+            </div>
+          </section>
+        </div>
       </div>
 
       <ConfirmDialog

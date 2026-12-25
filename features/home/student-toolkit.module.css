@@ -539,3 +539,208 @@
     padding-inline: 19px;
   }
 }
+
+@media (max-width: 640px) {
+  .page {
+    padding-block: 8px 28px;
+  }
+
+  .back {
+    display: none;
+  }
+
+  .hero {
+    margin-top: 10px;
+    gap: 16px;
+    padding: 18px 15px 16px;
+    border-radius: 20px;
+  }
+
+  .kicker {
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+
+  .hero h1 {
+    max-width: none;
+    font-size: clamp(27px, 7.8vw, 35px);
+    line-height: 1.06;
+    letter-spacing: -0.045em;
+  }
+
+  .lead {
+    margin-top: 8px;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .primary {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .secondary {
+    justify-content: center;
+    min-height: 40px;
+    border-radius: var(--radius-button);
+    border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+    background: color-mix(in srgb, var(--white) 48%, transparent);
+  }
+
+  .workflow {
+    margin-right: 0;
+    padding: 13px;
+    border-radius: 16px;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  .workflowHeading {
+    margin-bottom: 10px;
+  }
+
+  .workflow h2 {
+    font-size: 15px;
+  }
+
+  .mascot {
+    width: 52px;
+    margin-block: -14px -8px;
+  }
+
+  .workflow li a {
+    min-height: 46px;
+    font-size: 12.5px;
+  }
+
+  .workflow li a:active {
+    transform: scale(0.985);
+  }
+
+  .directory {
+    margin-top: 24px;
+  }
+
+  .directory > h2,
+  .workflows h2 {
+    font-size: 20px;
+    letter-spacing: -0.035em;
+    margin-bottom: 12px;
+  }
+
+  .group {
+    border-radius: 20px;
+  }
+
+  .groupHeader {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 3px;
+    padding: 14px 15px 12px;
+  }
+
+  .groupIcon {
+    grid-row: 1 / 3;
+    width: 38px;
+    height: 38px;
+    margin-bottom: 0;
+  }
+
+  .groupHeader h3 {
+    font-size: 16px;
+  }
+
+  .groupHeader p {
+    margin-top: 0;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .toolList {
+    padding: 0 6px 6px;
+  }
+
+  .toolList a {
+    min-height: 48px;
+    padding: 8px 10px;
+    font-size: 13.5px;
+  }
+
+  .toolList a:active {
+    background: var(--control-hover-bg);
+  }
+
+  .workflows {
+    margin-top: 26px;
+  }
+
+  .workflowGrid {
+    display: flex;
+    gap: 12px;
+    padding: 2px 12px 6px;
+    margin-inline: -12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 12px;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .workflowGrid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .workflowCard {
+    flex: 0 0 86%;
+    scroll-snap-align: start;
+    padding: 16px;
+    border-radius: 18px;
+    gap: 12px;
+  }
+
+  .workflowCard h3 {
+    font-size: 15.5px;
+  }
+
+  .workflowCard p {
+    font-size: 12.5px;
+  }
+
+  .workflowPill {
+    min-height: 38px;
+    padding: 5px 11px;
+  }
+
+  .other {
+    margin-top: 24px;
+    padding-top: 16px;
+    gap: 10px;
+  }
+
+  .otherLinks {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .otherLinks::-webkit-scrollbar {
+    display: none;
+  }
+
+  .otherPill {
+    flex: none;
+    min-height: 40px;
+    white-space: nowrap;
+  }
+}

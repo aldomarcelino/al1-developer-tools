@@ -7,7 +7,11 @@ import type { Locale } from "@/lib/i18n/config";
 import { getLocalizedMetadata, type MetadataNamespace } from "@/lib/i18n/metadata";
 import { getRequestLocale } from "@/lib/i18n/request";
 import { toolSeo, type ToolSlug } from "./tool-metadata";
-import { getIndonesianToolMetadata, getToolSocialPreview } from "./tool-social-previews";
+import {
+  getIndonesianToolMetadata,
+  getToolSocialPreview,
+  type SocialPreviewAsset,
+} from "./tool-social-previews";
 
 export const siteName = brand.name;
 
@@ -17,18 +21,18 @@ export function pageMetadata(
   path: string,
   locale: Locale,
   index = true,
-  preview?: ReturnType<typeof getToolSocialPreview>
+  preview?: SocialPreviewAsset
 ): Metadata {
+  const brandedTitle = `${title} · ${brand.name}`;
   const url = siteUrl ? new URL(path, siteUrl).href : undefined;
   const image = siteUrl
     ? {
         url: new URL(preview?.path ?? "/social-preview.jpg", siteUrl).href,
         width: preview?.width ?? 1200,
         height: preview?.height ?? 630,
-        alt: preview?.alt ?? brand.name,
+        alt: preview?.alt ?? brandedTitle,
       }
     : undefined;
-  const brandedTitle = `${title} · ${brand.name}`;
   return {
     title: { absolute: brandedTitle },
     description,
@@ -55,6 +59,7 @@ export function pageMetadata(
       type: "website",
       siteName,
       locale: locale === "id" ? "id_ID" : "en_US",
+      alternateLocale: [locale === "id" ? "en_US" : "id_ID"],
       ...(url ? { url } : {}),
       ...(image ? { images: [image] } : {}),
     },
@@ -77,6 +82,17 @@ export function localizedPageMetadata(
   };
 }
 
+function buildIndonesianToolTitle(name: string, highlights?: readonly string[]): string {
+  if (name.length >= 34) return name;
+  const highlight = highlights?.find((item) => item.trim().length > 0);
+  if (highlight) {
+    const combined = `${name} – ${highlight}`;
+    if (combined.length <= 55) return combined;
+  }
+  const withOnline = `${name} Online Gratis`;
+  return withOnline.length <= 55 ? withOnline : name;
+}
+
 export function toolMetadataContent(slug: ToolSlug, locale: Locale) {
   const seo = toolSeo[slug];
   if (locale === "id") {
@@ -86,7 +102,12 @@ export function toolMetadataContent(slug: ToolSlug, locale: Locale) {
   const tool = availableTool(slug);
   if (locale === "id" && tool) {
     const copy = toolCopy(tool, locale);
-    if (copy !== tool) return { title: copy.name, description: copy.description };
+    if (copy !== tool) {
+      return {
+        title: buildIndonesianToolTitle(copy.name, copy.highlights),
+        description: copy.description,
+      };
+    }
   }
   return { title: seo.title, description: seo.description };
 }

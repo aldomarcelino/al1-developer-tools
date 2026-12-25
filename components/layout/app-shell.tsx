@@ -1,18 +1,22 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import {
   ArrowDown,
+  ArrowLeft,
   ArrowUpRight,
   ChevronDown,
   Clock,
   Home,
   LayoutGrid,
   Menu,
+  Moon,
+  MoreHorizontal,
   Search,
   Settings,
   Star,
+  Sun,
   X,
 } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -29,15 +33,25 @@ import {
   getStoredThemePreference,
   isFavoriteTool,
   recordRecentTool,
+  setThemePreference,
   toggleFavoriteTool,
 } from "@/lib/browser/settings";
 import { brand } from "@/config/brand";
-import { toolCategories } from "@/config/tool-categories";
-import { categoryCopy, headerTools, toolCopy, tools } from "@/config/tools";
+import { findAudienceToolkit } from "@/config/audiences";
+import { findToolCategory, toolCategories } from "@/config/tool-categories";
+import {
+  categoryCopy,
+  headerTools,
+  toolCategoriesList,
+  toolCopy,
+  tools,
+} from "@/config/tools";
 import { ToolIcon } from "@/components/cummon/tool-icon";
 import { RamupodLogo } from "@/components/cummon/ramupod-logo";
 import { SiteFooter } from "./site-footer";
 import { SearchModal } from "@/components/layout/tool-search-dialog";
+import { MobileActivitySheet, MobileBrowseSheet } from "./mobile-nav-sheets";
+import { MobileToolMoreSheet } from "./mobile-tool-more-sheet";
 import { useI18n } from "@/lib/i18n/context";
 import { ToolSearchContext, ToolSearchTrigger } from "./tool-search-trigger";
 
@@ -48,11 +62,17 @@ const menuCategories = toolCategories.filter(({ slug }) =>
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { locale, t } = useI18n();
   const path = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [navCollapsed, setNavCollapsed] = useState(false);
   const [overflowOpen, setOverflowOpen] = useState(false);
   const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const [mobileSheet, setMobileSheet] = useState<"browse" | "activity" | null>(null);
+  const [toolMoreOpen, setToolMoreOpen] = useState(false);
+  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
   const [isFavorite, setIsFavorite] = useState(false);
+  const navDepthRef = useRef(0);
+  const lastPathRef = useRef(path);
   const [quickAccessLabel, setQuickAccessLabel] = useState<
     "Favorites" | "Recents" | null
   >(null);
@@ -67,11 +87,102 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { snackbar, showSnackbar, dismissSnackbar } = useSnackbar();
 
   const isToolPage = Boolean(path && path.startsWith("/tools/"));
+  const isHomePage = path === "/";
+  const isMobileSubPage = Boolean(path && !isHomePage && !isToolPage);
   const toolSlug = isToolPage ? path.split("/")[2] : "";
   const activeTool = tools.find((tool) => tool.slug === toolSlug);
   const toolTitle =
     (activeTool && toolCopy(activeTool, locale).name) ||
     toolSlug.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+  const mobileSubPageMeta = (() => {
+    if (!isMobileSubPage) return null;
+    if (path.startsWith("/categories/")) {
+      const slug = path.split("/")[2] ?? "";
+      const category = findToolCategory(slug);
+      return {
+        title: category ? categoryCopy(category, locale).filterLabel : slug,
+        backHref: "/#tools",
+      };
+    }
+    if (path.startsWith("/for/")) {
+      const slug = path.split("/")[2] ?? "";
+      const audience = findAudienceToolkit(slug);
+      const audienceLabels = {
+        students: t.nav.footer.students,
+        "job-seekers": t.nav.footer.jobSeekers,
+        creators: t.nav.footer.creators,
+        developers: t.nav.footer.developers,
+      };
+      return {
+        title: audience ? audienceLabels[audience.slug] : slug,
+        backHref: "/#toolkits",
+      };
+    }
+    if (path === "/settings") return { title: t.nav.settings, backHref: "/" };
+    if (path === "/about") return { title: t.nav.about, backHref: "/" };
+    if (path === "/support") return { title: t.support.title, backHref: "/" };
+    if (path === "/privacy") return { title: t.nav.footer.privacyPolicy, backHref: "/" };
+    if (path === "/terms") return { title: t.nav.footer.termsOfUse, backHref: "/" };
+    if (path === "/student-dashboard") {
+      return {
+        title: locale === "id" ? "Dashboard Mahasiswa" : "Student Dashboard",
+        backHref: "/for/students",
+      };
+    }
+    return { title: brand.name, backHref: "/" };
+  })();
+
+  const toolFallbackHref = (() => {
+    if (!activeTool) return "/";
+    const primaryCatName = toolCategoriesList(activeTool)[0];
+    const cat = toolCategories.find((entry) => entry.name === primaryCatName);
+    return cat ? `/categories/${cat.slug}` : "/";
+  })();
+
+  const handleMobileBack = () => {
+    if (navDepthRef.current > 0) {
+      navDepthRef.current = Math.max(0, navDepthRef.current - 1);
+      router.back();
+      return;
+    }
+    router.push(isToolPage ? toolFallbackHref : (mobileSubPageMeta?.backHref ?? "/"));
+  };
+
+  const handleToggleFavorite = () => {
+    if (!toolSlug) return;
+    const added = toggleFavoriteTool(toolSlug);
+    setIsFavorite(added);
+    if (added) {
+      showSnackbar(`${toolTitle} ${t.nav.addedToFavorites}`, "success");
+    } else {
+      showSnackbar(`${toolTitle} ${t.nav.removedFromFavorites}`, "info");
+    }
+  };
+
+  const handleShareTool = async () => {
+    const shareUrl = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `${toolTitle} · ${brand.name}`, url: shareUrl });
+        return;
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      showSnackbar(
+        locale === "id" ? "Tautan alat disalin" : "Tool link copied",
+        "success"
+      );
+    } catch {
+      showSnackbar(
+        locale === "id" ? "Gagal menyalin tautan" : "Could not copy link",
+        "error"
+      );
+    }
+  };
 
   const [headerDetached, setHeaderDetached] = useState(false);
   const [headerVisible, setHeaderVisible] = useState(true);
@@ -195,7 +306,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const syncTheme = () => {
-      applyThemePreference(getStoredThemePreference());
+      setResolvedTheme(applyThemePreference(getStoredThemePreference()));
     };
 
     syncTheme();
@@ -279,6 +390,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     clearCloseTimer();
     setOpen(false);
     setOverflowOpen(false);
+    setMobileSheet(null);
+    setToolMoreOpen(false);
+    if (lastPathRef.current !== path) {
+      navDepthRef.current += 1;
+      lastPathRef.current = path;
+    }
   }, [path]);
 
   useEffect(() => {
@@ -296,12 +413,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       if (mobile.matches) {
         setHeaderDetached(false);
-        if (y <= 25 || y < lastY - 12 || open) {
-          setHeaderVisible(true);
-        } else if (y > 50 && y > lastY + 8) {
-          setHeaderVisible(false);
-        }
-        lastY = y;
+        setHeaderVisible(true);
         return;
       }
       setHeaderVisible(true);
@@ -525,7 +637,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ref={header}
         data-detached={isToolPage && headerDetached ? "true" : undefined}
         data-nav-collapsed={navCollapsed ? "true" : undefined}
-        className={`site-header ${isToolPage ? "header-focus header-detail-mobile" : ""} ${isToolPage && !headerVisible ? "header-hidden" : ""}`}
+        className={`site-header ${isToolPage ? "header-focus header-detail-mobile" : ""} ${isMobileSubPage ? "header-mobile-subpage" : ""} ${isToolPage && !headerVisible ? "header-hidden" : ""}`}
       >
         <div
           ref={headerInnerRef}
@@ -533,6 +645,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             path === "/" ? "header-inner-home" : ""
           } ${isToolPage ? "header-inner-detail" : ""}`}
         >
+          {(isMobileSubPage && mobileSubPageMeta) || isToolPage ? (
+            <button
+              type="button"
+              className="icon-button mobile-back-button"
+              aria-label={locale === "id" ? "Kembali" : "Go back"}
+              onClick={handleMobileBack}
+            >
+              <ArrowLeft size={19} aria-hidden="true" />
+            </button>
+          ) : null}
+
           {isToolPage ? (
             <div ref={brandRef} className="workspace-brand">
               <RamupodLogo size={28} />
@@ -566,6 +689,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-hidden="true"
             >
               <span>{toolTitle}</span>
+            </div>
+          )}
+
+          {isMobileSubPage && mobileSubPageMeta && (
+            <div
+              className="header-mobile-page-title"
+              title={mobileSubPageMeta.title}
+              aria-hidden="true"
+            >
+              <span>{mobileSubPageMeta.title}</span>
             </div>
           )}
 
@@ -675,6 +808,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div ref={actionsRef} className="header-actions">
             {/* Wrapper grouping search, switcher mode, and burger icon */}
             <div className="header-actions-wrapper">
+              {path === "/" && (
+                <button
+                  type="button"
+                  className="icon-button mobile-theme-toggle"
+                  aria-label={
+                    resolvedTheme === "dark"
+                      ? locale === "id"
+                        ? "Ganti ke mode terang"
+                        : "Switch to light mode"
+                      : locale === "id"
+                        ? "Ganti ke mode gelap"
+                        : "Switch to dark mode"
+                  }
+                  onClick={() => {
+                    const next = resolvedTheme === "dark" ? "light" : "dark";
+                    setResolvedTheme(setThemePreference(next));
+                  }}
+                >
+                  {resolvedTheme === "dark" ? (
+                    <Sun size={18} aria-hidden="true" />
+                  ) : (
+                    <Moon size={18} aria-hidden="true" />
+                  )}
+                </button>
+              )}
               {path !== "/" && (
                 <ToolSearchTrigger
                   className={
@@ -701,18 +859,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     onPointerLeave={hideTooltip}
                     onFocus={() => showTooltip("favorite")}
                     onBlur={hideTooltip}
-                    onClick={() => {
-                      const added = toggleFavoriteTool(toolSlug);
-                      setIsFavorite(added);
-                      if (added) {
-                        showSnackbar(`${toolTitle} ${t.nav.addedToFavorites}`, "success");
-                      } else {
-                        showSnackbar(
-                          `${toolTitle} ${t.nav.removedFromFavorites}`,
-                          "info"
-                        );
-                      }
-                    }}
+                    onClick={handleToggleFavorite}
                   >
                     <Star
                       size={18}
@@ -751,6 +898,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </span>
                 </Link>
               </div>
+              {isToolPage ? (
+                <button
+                  type="button"
+                  className="icon-button mobile-tool-more"
+                  aria-label={locale === "id" ? "Opsi alat lainnya" : "More tool options"}
+                  aria-haspopup="dialog"
+                  aria-expanded={toolMoreOpen}
+                  onClick={() => setToolMoreOpen(true)}
+                >
+                  <MoreHorizontal size={20} aria-hidden="true" />
+                </button>
+              ) : null}
               <button
                 ref={mobileMenuButton}
                 className="icon-button mobile-menu"
@@ -891,43 +1050,114 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Link
             href="/"
             className="mobile-bottom-item"
-            aria-current={path === "/" ? "page" : undefined}
+            aria-current={path === "/" && !mobileSheet ? "page" : undefined}
+            onClick={() => setMobileSheet(null)}
           >
-            <Home size={20} aria-hidden="true" />
+            <span className="mobile-bottom-icon" aria-hidden="true">
+              <Home size={19} />
+            </span>
             <span>{t.nav.home}</span>
           </Link>
 
-          <Link href={path === "/" ? "#tools" : "/#tools"} className="mobile-bottom-item">
-            <LayoutGrid size={20} aria-hidden="true" />
+          <button
+            type="button"
+            className="mobile-bottom-item"
+            data-active={
+              mobileSheet === "browse" ||
+              (!mobileSheet &&
+                (path.startsWith("/categories/") || path.startsWith("/for/")))
+                ? "true"
+                : undefined
+            }
+            aria-haspopup="dialog"
+            aria-expanded={mobileSheet === "browse"}
+            onClick={() =>
+              setMobileSheet((current) => (current === "browse" ? null : "browse"))
+            }
+          >
+            <span className="mobile-bottom-icon" aria-hidden="true">
+              <LayoutGrid size={19} />
+            </span>
             <span>{locale === "id" ? "Jelajah" : "Browse"}</span>
-          </Link>
+          </button>
 
           <button
             type="button"
             className="mobile-bottom-search"
             aria-label={t.nav.search}
-            onClick={() => setSearchModalOpen(true)}
+            aria-haspopup="dialog"
+            onClick={() => {
+              setMobileSheet(null);
+              setSearchModalOpen(true);
+            }}
           >
-            <Search size={21} strokeWidth={2.2} aria-hidden="true" />
+            <Search size={21} strokeWidth={2.3} aria-hidden="true" />
           </button>
 
-          <Link
-            href={path === "/" ? "#quick-access" : "/#quick-access"}
+          <button
+            type="button"
             className="mobile-bottom-item"
+            data-active={mobileSheet === "activity" ? "true" : undefined}
+            aria-haspopup="dialog"
+            aria-expanded={mobileSheet === "activity"}
+            onClick={() =>
+              setMobileSheet((current) => (current === "activity" ? null : "activity"))
+            }
           >
-            <Clock size={20} aria-hidden="true" />
+            <span className="mobile-bottom-icon" aria-hidden="true">
+              <Clock size={19} />
+            </span>
             <span>{locale === "id" ? "Terbaru" : "Recent"}</span>
-          </Link>
+          </button>
 
           <Link
             href="/settings"
             className="mobile-bottom-item"
-            aria-current={path === "/settings" ? "page" : undefined}
+            aria-current={path === "/settings" && !mobileSheet ? "page" : undefined}
+            onClick={() => setMobileSheet(null)}
           >
-            <Settings size={20} aria-hidden="true" />
+            <span className="mobile-bottom-icon" aria-hidden="true">
+              <Settings size={19} />
+            </span>
             <span>{t.nav.settings}</span>
           </Link>
         </nav>
+      )}
+
+      {!isToolPage && (
+        <>
+          <MobileBrowseSheet
+            open={mobileSheet === "browse"}
+            currentPath={path}
+            onClose={() => setMobileSheet(null)}
+            onOpenSearch={() => setSearchModalOpen(true)}
+          />
+          <MobileActivitySheet
+            open={mobileSheet === "activity"}
+            onClose={() => setMobileSheet(null)}
+            onFavoriteToggle={(toolName, added) => {
+              showSnackbar(
+                added
+                  ? `${toolName} ${t.nav.addedToFavorites}`
+                  : `${toolName} ${t.nav.removedFromFavorites}`,
+                added ? "success" : "info"
+              );
+            }}
+          />
+        </>
+      )}
+
+      {isToolPage && (
+        <MobileToolMoreSheet
+          open={toolMoreOpen}
+          onClose={() => setToolMoreOpen(false)}
+          tool={activeTool}
+          toolTitle={toolTitle}
+          isFavorite={isFavorite}
+          onToggleFavorite={handleToggleFavorite}
+          onOpenSearch={() => setSearchModalOpen(true)}
+          onShare={() => void handleShareTool()}
+        />
       )}
 
       {searchModalOpen && <SearchModal onClose={() => setSearchModalOpen(false)} />}

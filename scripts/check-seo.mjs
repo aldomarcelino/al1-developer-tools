@@ -4,7 +4,13 @@ import tools from "../config/tools.json" with { type: "json" };
 import categories from "../config/tool-categories.json" with { type: "json" };
 import { toolSeo } from "../lib/seo/tool-metadata.ts";
 import {
+  audienceSocialPreviews,
+  categorySocialPreviews,
+  getAudienceSocialPreview,
+  getCategorySocialPreview,
+  getPageSocialPreview,
   getToolSocialPreview,
+  pageSocialPreviews,
   toolSocialPreviews,
 } from "../lib/seo/tool-social-previews.ts";
 
@@ -87,6 +93,10 @@ for (const path of paths) {
   assert.equal(meta("application-name"), "Ramupod", `${path}: application name`);
   assert.equal(meta("og:site_name"), "Ramupod", `${path}: OG brand`);
   assert.equal(meta("og:locale"), "en_US", `${path}: OG locale`);
+  assert.ok(
+    response.headers.get("vary")?.toLowerCase().includes("accept-language"),
+    `${path}: Vary Accept-Language header`
+  );
   assert.ok(meta("og:title")?.includes("Ramupod"), `${path}: OG title`);
   assert.ok(meta("twitter:title")?.includes("Ramupod"), `${path}: Twitter title`);
   assert.ok(
@@ -121,8 +131,15 @@ for (const path of paths) {
       new URL(canonical).href,
       `${path}: OG URL`
     );
-    const preview =
-      path.startsWith("/tools/") && getToolSocialPreview(path.slice(7), "en");
+    const preview = path.startsWith("/tools/")
+      ? getToolSocialPreview(path.slice(7), "en")
+      : path.startsWith("/for/")
+        ? getAudienceSocialPreview(path.slice(5), "en")
+        : path.startsWith("/categories/")
+          ? getCategorySocialPreview(path.slice(12), "en")
+          : path === "/student-dashboard"
+            ? getPageSocialPreview("student-dashboard", "en")
+            : undefined;
     const expectedImage = new URL(preview?.path ?? "/social-preview.jpg", origin).href;
     assert.equal(meta("og:image"), expectedImage, `${path}: Open Graph image`);
     assert.equal(meta("twitter:image"), expectedImage, `${path}: X card image`);
@@ -235,17 +252,44 @@ for (const path of paths) {
       "About links to Support in the page content"
     );
   }
-  if (origin && path.startsWith("/tools/") && isPublicPage(path))
-    assert.ok(
-      data.some((entry) =>
-        entry["@graph"]?.some(
-          (node) =>
-            node["@type"] === "WebApplication" &&
-            node.creator.name === "Aldo Marcelino NF Lubis"
-        )
-      ),
-      `${path}: tool schema`
+  if (origin && path.startsWith("/for/")) {
+    const collection = data
+      .flatMap((entry) => entry["@graph"] ?? [])
+      .find((node) => node["@type"] === "CollectionPage");
+    assert.equal(collection?.url, new URL(path, origin).href, `${path}: audience schema`);
+    assert.ok(collection?.mainEntity?.numberOfItems > 0, `${path}: audience items`);
+  }
+  if (origin && path.startsWith("/tools/") && isPublicPage(path)) {
+    const graphNodes = data.flatMap((entry) => entry["@graph"] ?? []);
+    const webApp = graphNodes.find(
+      (node) =>
+        node["@type"] === "WebApplication" &&
+        node.creator?.name === "Aldo Marcelino NF Lubis"
     );
+    assert.ok(webApp, `${path}: tool schema`);
+    assert.equal(webApp.offers?.price, "0", `${path}: free WebApplication offer`);
+    assert.ok(webApp.inLanguage, `${path}: WebApplication language`);
+    if (path === "/tools/image-compressor") {
+      assert.equal(
+        webApp.applicationCategory,
+        "MultimediaApplication",
+        `${path}: accurate applicationCategory`
+      );
+    }
+    if (path === "/tools/cv-builder") {
+      assert.equal(
+        webApp.applicationCategory,
+        "ProductivityApplication",
+        `${path}: accurate applicationCategory`
+      );
+    }
+    const breadcrumb = graphNodes.find((node) => node["@type"] === "BreadcrumbList");
+    assert.equal(
+      breadcrumb?.itemListElement?.length,
+      3,
+      `${path}: 3-level tool breadcrumb`
+    );
+  }
   console.log(`OK ${path}`);
 }
 const redirects = [
@@ -381,6 +425,48 @@ for (const [slug, copy] of Object.entries(toolSocialPreviews)) {
     assert.equal(meta("og:image:height"), String(preview.height));
   }
 }
+for (const [slug, previewFn, prefix] of [
+  ...Object.keys(audienceSocialPreviews).map((slug) => [
+    slug,
+    getAudienceSocialPreview,
+    "/for/",
+  ]),
+  ...Object.keys(categorySocialPreviews).map((slug) => [
+    slug,
+    getCategorySocialPreview,
+    "/categories/",
+  ]),
+  ...Object.keys(pageSocialPreviews).map((slug) => [slug, getPageSocialPreview, "/"]),
+]) {
+  for (const locale of ["en", "id"]) {
+    const preview = previewFn(slug, locale);
+    await checkJpeg(preview.path, preview.width, preview.height);
+    if (!origin) continue;
+    const path = `${prefix}${slug}`;
+    const response = await fetch(new URL(path, base), {
+      headers: { "accept-language": locale, "user-agent": "Twitterbot/1.0" },
+    });
+    assert.equal(response.status, 200, `${path} (${locale}): hub share URL`);
+    const html = await response.text();
+    const head = html.match(/<head\b[^>]*>(.*?)<\/head>/s)?.[1] ?? "";
+    const meta = metadataTags(head);
+    const image = new URL(preview.path, origin).href;
+    for (const tagPrefix of ["og", "twitter"]) {
+      assert.equal(
+        meta(`${tagPrefix}:image`),
+        image,
+        `${path} (${locale}): hub share image`
+      );
+      assert.equal(
+        meta(`${tagPrefix}:image:alt`),
+        preview.alt,
+        `${path} (${locale}): hub share image alt`
+      );
+    }
+    assert.equal(meta("og:image:width"), String(preview.width));
+    assert.equal(meta("og:image:height"), String(preview.height));
+  }
+}
 for (const [path, size] of [
   ["/favicon-96x96.png", 96],
   ["/brand/ramupod-logo-512.png", 512],
@@ -395,6 +481,11 @@ for (const [path, size] of [
   assert.equal(bytes.getUint32(16), size, `${path}: width`);
   assert.equal(bytes.getUint32(20), size, `${path}: height`);
 }
+const manifestResponse = await fetch(new URL("/manifest.webmanifest", base));
+assert.equal(manifestResponse.status, 200, "manifest status");
+const manifestJson = await manifestResponse.json();
+assert.ok(manifestJson.name?.includes("Ramupod"), "manifest brand name");
+assert.ok(manifestJson.icons?.length > 0, "manifest icons");
 console.log(
-  `SEO checks passed: ${paths.length} pages, ${redirects.length} redirects, sitemap, 404, security headers, and localized social previews.`
+  `SEO checks passed: ${paths.length} pages, ${redirects.length} redirects, sitemap, manifest, 404, security headers, and localized social previews.`
 );

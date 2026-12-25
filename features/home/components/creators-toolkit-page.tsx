@@ -19,6 +19,7 @@ import {
 import { toolCopy, tools, type Tool } from "@/config/tools";
 import type { Locale } from "@/lib/i18n/config";
 import { applyAudienceCopy, type AudienceDictionary } from "../lib/audience-mapper";
+import { MobilePersonaSwitcher, MobileToolkitGroupFilter } from "./mobile-toolkit-nav";
 import styles from "../creators-toolkit.module.css";
 
 const copy = {
@@ -122,7 +123,10 @@ export function CreatorsToolkitPage({
   );
   const others = audienceToolkits.filter((item) => item.slug !== audience.slug);
 
-  const renderStudio = (section: (typeof c.dock)[number]["section"]) => {
+  const renderStudio = (
+    section: (typeof c.dock)[number]["section"],
+    slotIndex: number
+  ) => {
     const studio = c[section];
     const channel = c.dock.find((item) => item.section === section);
     const StudioIcon = channel?.icon ?? Clapperboard;
@@ -134,6 +138,7 @@ export function CreatorsToolkitPage({
     return (
       <article
         id={`studio-${section}`}
+        data-group-slot={String(slotIndex)}
         className={styles.bentoCard}
         data-studio={section}
         aria-labelledby={`studio-heading-${section}`}
@@ -174,6 +179,11 @@ export function CreatorsToolkitPage({
 
   return (
     <div className={`page-width ${styles.page}`}>
+      <MobilePersonaSwitcher
+        currentSlug={audience.slug}
+        audiences={audiences}
+        locale={locale}
+      />
       <Link href="/#toolkits" className={styles.back}>
         <ArrowLeft size={15} />
         {c.allToolkits}
@@ -220,13 +230,25 @@ export function CreatorsToolkitPage({
             {c.bentoTitle}
           </h2>
         </div>
-        <div className={styles.bentoGrid}>
-          {renderStudio("visuals")}
-          <div className={styles.bentoStack}>
-            {renderStudio("social")}
-            {renderStudio("media")}
+        <MobileToolkitGroupFilter
+          accent="lilac"
+          locale={locale}
+          ariaLabel={c.bentoTitle}
+          groups={c.dock.map((item, index) => ({
+            slot: String(index),
+            label: item.title,
+            anchorId: `studio-${item.section}`,
+            count: c[item.section].slugs.filter((slug) => toolMap.has(slug)).length,
+          }))}
+        >
+          <div className={styles.bentoGrid}>
+            {renderStudio("visuals", 0)}
+            <div className={styles.bentoStack}>
+              {renderStudio("social", 1)}
+              {renderStudio("media", 2)}
+            </div>
           </div>
-        </div>
+        </MobileToolkitGroupFilter>
       </section>
 
       {/* Content Production Workflows */}

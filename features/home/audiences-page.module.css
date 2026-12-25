@@ -237,7 +237,90 @@
   }
 }
 
-@media (max-width: 640px), (pointer: coarse) {
+@media (max-width: 640px) {
+  .page {
+    padding-bottom: 28px;
+  }
+
+  .hero {
+    padding-top: 10px;
+    padding-bottom: 20px;
+  }
+
+  .backLink {
+    display: none;
+  }
+
+  .heroCard {
+    padding: 18px 16px;
+    gap: 12px;
+    border-radius: 20px;
+  }
+
+  .title {
+    font-size: clamp(26px, 7.6vw, 34px);
+  }
+
+  .description {
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .switcher {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+
+  .switcher::-webkit-scrollbar {
+    display: none;
+  }
+
+  .switcherPill {
+    flex: none;
+    min-height: 38px;
+    padding: 0 13px;
+    white-space: nowrap;
+  }
+
+  .workflowsSection {
+    padding-bottom: 24px;
+  }
+
+  .workflowsGrid {
+    display: flex;
+    gap: 12px;
+    padding: 2px 12px 6px;
+    margin-inline: -12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 12px;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .workflowsGrid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .workflowCard {
+    flex: 0 0 86%;
+    scroll-snap-align: start;
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .workflowStepLink {
+    min-height: 38px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+  }
+}
+
+@media (pointer: coarse) and (min-width: 641px) {
   .backLink {
     min-height: 44px;
   }

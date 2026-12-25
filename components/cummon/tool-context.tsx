@@ -1,4 +1,5 @@
 import styles from "./tool-context.module.css";
+import { ToolContextMobileShell } from "./tool-context-mobile";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { availableTool } from "@/lib/seo/metadata";
@@ -6,7 +7,14 @@ import { toolSeo, type ToolSlug } from "@/lib/seo/tool-metadata";
 import { toolGuides, type ToolGuide } from "@/lib/seo/tool-guides";
 import { getRequestMessages } from "@/lib/i18n/request";
 import localizedGuides from "@/lib/seo/tool-guides-id.json";
-import { toolCategoriesList, toolCopy, toolHasCategory, tools } from "@/config/tools";
+import { toolCategories } from "@/config/tool-categories";
+import {
+  categoryCopy,
+  toolCategoriesList,
+  toolCopy,
+  toolHasCategory,
+  tools,
+} from "@/config/tools";
 
 export async function ToolContext({ slug }: { slug: ToolSlug }) {
   const tool = availableTool(slug);
@@ -20,6 +28,12 @@ export async function ToolContext({ slug }: { slug: ToolSlug }) {
     locale === "id" ? localizedGuides[slug] : undefined;
   const example = translated?.example ?? guide.example;
   const toolName = toolCopy(tool, locale).name;
+  const categories = toolCategoriesList(tool)
+    .map((name) => toolCategories.find((entry) => entry.name === name))
+    .filter(
+      (entry): entry is (typeof toolCategories)[number] =>
+        entry !== undefined && entry.tools.length > 0
+    );
   const related = guide.related
     ? guide.related.flatMap((relatedSlug) => {
         const entry = availableTool(relatedSlug);
@@ -37,23 +51,29 @@ export async function ToolContext({ slug }: { slug: ToolSlug }) {
   return (
     <section className="page-width" aria-label={copy.using.replace("{tool}", toolName)}>
       <div className={`tool-context ${styles.scope}`}>
-        <div className={styles.guide}>
-          <h2>{copy.howTo.replace("{tool}", toolName)}</h2>
-          <ol>
-            {(translated?.steps ?? guide.steps).map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-          {example && (
-            <>
-              <h3>{copy.example}</h3>
-              <pre className={styles.example}>{example}</pre>
-            </>
-          )}
-          <p>{translated?.result ?? guide.result}</p>
-        </div>
+        <ToolContextMobileShell title={copy.howTo.replace("{tool}", toolName)}>
+          <div className={styles.guide}>
+            <h2>{copy.howTo.replace("{tool}", toolName)}</h2>
+            <ol>
+              {(translated?.steps ?? guide.steps).map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+            {example && (
+              <>
+                <h3>{copy.example}</h3>
+                <pre className={styles.example}>{example}</pre>
+              </>
+            )}
+            <p>{translated?.result ?? guide.result}</p>
+          </div>
+          <div className={styles.limitationsBlock}>
+            <h2>{copy.limitations.replace("{tool}", toolName)}</h2>
+            <p>{translated?.note ?? seo.note}</p>
+          </div>
+        </ToolContextMobileShell>
         <div className={styles.details}>
-          <div>
+          <div className={styles.desktopLimitations}>
             <h2>{copy.limitations.replace("{tool}", toolName)}</h2>
             <p>{translated?.note ?? seo.note}</p>
           </div>
@@ -70,6 +90,25 @@ export async function ToolContext({ slug }: { slug: ToolSlug }) {
               ))}
             </div>
           </nav>
+          {categories.length > 0 && (
+            <nav aria-label={messages.nav.browseByCategory}>
+              <h3>{messages.nav.browseByCategory}</h3>
+              <div>
+                {categories.map((category) => (
+                  <Link
+                    key={category.slug}
+                    href={`/categories/${category.slug}`}
+                    prefetch={false}
+                  >
+                    <span>{categoryCopy(category, locale).filterLabel}</span>
+                    <span className="related-tool-arrow" aria-hidden="true">
+                      <ArrowRight size={14} strokeWidth={1.7} />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </nav>
+          )}
         </div>
       </div>
     </section>

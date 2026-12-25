@@ -39,6 +39,18 @@
   }
 }
 
+.sheetBackdrop,
+.sheetHandle,
+.sheetCancel {
+  display: none;
+}
+
+.menuList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .item {
   display: flex;
   align-items: center;
@@ -70,7 +82,101 @@
   cursor: not-allowed;
 }
 
-@media (max-width: 640px), (pointer: coarse) {
+@media (max-width: 640px) {
+  .sheetBackdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: color-mix(in srgb, var(--ink) 44%, transparent);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    animation: backdropFadeIn 160ms ease-out;
+  }
+
+  .menu,
+  .alignLeft {
+    position: fixed;
+    inset: auto 0 0 0;
+    top: auto;
+    right: 0;
+    left: 0;
+    z-index: 121;
+    width: 100%;
+    max-inline-size: 100%;
+    max-block-size: 75dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 max(14px, env(safe-area-inset-right, 0px))
+      max(16px, env(safe-area-inset-bottom, 0px))
+      max(14px, env(safe-area-inset-left, 0px));
+    border-radius: var(--radius-tile) var(--radius-tile) 0 0;
+    border-inline: 0;
+    border-bottom: 0;
+    gap: 10px;
+    transform-origin: bottom center;
+    animation: actionSheetIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .sheetHandle {
+    display: flex;
+    justify-content: center;
+    padding: 10px 0 4px;
+  }
+
+  .sheetHandle > span {
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--border-strong);
+  }
+
+  .menuList {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-popup);
+    background: var(--surface);
+    overflow: hidden;
+    gap: 0;
+  }
+
+  .item {
+    min-height: 48px;
+    padding: 12px 14px;
+    border-radius: 0;
+    font-size: 14.5px;
+    font-weight: 650;
+  }
+
+  .item + .item {
+    border-top: 1px solid var(--border);
+  }
+
+  .item:active:not(:disabled) {
+    background: var(--control-hover-bg);
+  }
+
+  .sheetCancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 46px;
+    border-radius: var(--radius-popup);
+    border: 1px solid var(--outline);
+    background: var(--surface-inset);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 750;
+    cursor: pointer;
+  }
+
+  .sheetCancel:active {
+    transform: scale(0.98);
+  }
+}
+
+@media (pointer: coarse) and (min-width: 641px) {
   .menu {
     max-inline-size: calc(100dvw - 24px);
     padding: 6px;
@@ -83,8 +189,29 @@
   }
 }
 
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes actionSheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .menu {
+  .menu,
+  .sheetBackdrop {
     animation: none;
   }
 }

@@ -508,16 +508,59 @@
 
 @media (max-width: 640px) {
   .site-footer--directory {
-    --footer-padding: 24px;
-    --footer-padding-bottom: 16px;
+    --footer-padding: 18px;
+    --footer-padding-bottom: 14px;
   }
 
   .footer-shell {
-    gap: 18px;
+    gap: 14px;
+  }
+
+  .footer-suggest {
+    padding: 14px 16px;
+    gap: 10px 12px;
+    border-radius: 18px;
+  }
+
+  .footer-suggest h2 {
+    font-size: 1.15rem;
+  }
+
+  .footer-suggest p {
+    font-size: 12.5px;
+  }
+
+  .footer-suggest-mascot {
+    width: 78px;
+    margin-block: -6px;
+  }
+
+  .footer-signature {
+    display: none;
+  }
+
+  .footer-summary {
+    display: none;
+  }
+
+  .footer-brand-tagline {
+    margin: 8px 0 2px;
+    font-size: 0.95rem;
   }
 
   .footer-directory {
-    gap: 18px 16px;
+    gap: 14px 14px;
+  }
+
+  .footer-col-heading {
+    font-size: 0.75rem;
+    margin-bottom: 4px;
+  }
+
+  .footer-link-list a,
+  .footer-link-list button {
+    min-height: 36px;
+    font-size: 13px;
   }
 
   .footer-brand {
@@ -543,12 +586,21 @@
   .footer-maker {
     order: -1;
     justify-self: center;
-    padding-top: 64px;
+    padding-top: 56px;
     padding-bottom: 2px;
   }
 
+  .site-footer--compact {
+    --footer-padding: 16px;
+    --footer-padding-bottom: 14px;
+  }
+
+  .site-footer--compact .footer-compact-row {
+    gap: 10px 14px;
+  }
+
   .site-footer--compact .footer-maker {
-    padding-top: 56px;
+    padding-top: 44px;
   }
 
   .footer-bottom-right {

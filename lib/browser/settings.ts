@@ -1,3 +1,5 @@
+import { BRAND_COLORS } from "@/lib/brand-colors";
+
 export type ThemePreference = "light" | "dark" | "system";
 
 export const THEME_STORAGE_KEY = "al1-theme";
@@ -47,6 +49,22 @@ export function applyThemePreference(preference: ThemePreference): "light" | "da
       newMeta.name = "color-scheme";
       newMeta.content = resolved;
       document.head.appendChild(newMeta);
+    }
+
+    const themeColor = resolved === "dark" ? BRAND_COLORS.ink : BRAND_COLORS.surface;
+    const themeMetas = document.querySelectorAll<HTMLMetaElement>(
+      'meta[name="theme-color"]'
+    );
+    if (themeMetas.length > 0) {
+      themeMetas.forEach((entry) => {
+        entry.removeAttribute("media");
+        entry.content = themeColor;
+      });
+    } else {
+      const themeMeta = document.createElement("meta");
+      themeMeta.name = "theme-color";
+      themeMeta.content = themeColor;
+      document.head.appendChild(themeMeta);
     }
   }
   return resolved;

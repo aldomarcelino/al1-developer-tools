@@ -266,30 +266,46 @@
   position: relative;
   padding: 22px 24px 14px;
   transition:
-    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 0.25s,
-    visibility 0.45s;
+    transform 0.36s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.2s ease,
+    visibility 0s linear 0.2s;
   backface-visibility: hidden;
   transform-origin: center;
 }
 :global(.ticket-front):where(.scope, .scope *) {
   opacity: 1;
+  visibility: visible;
   transform: rotateY(0);
+  transition:
+    transform 0.36s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.2s ease,
+    visibility 0s linear 0s;
 }
 :global(.ticket-back):where(.scope, .scope *) {
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
   transform: rotateY(-15deg);
 }
 :global(.ticket-body.is-flipped .ticket-front):where(.scope, .scope *) {
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
   transform: rotateY(15deg);
+  transition:
+    transform 0.36s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.16s ease,
+    visibility 0s linear 0.16s;
 }
 :global(.ticket-body.is-flipped .ticket-back):where(.scope, .scope *) {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
   transform: rotateY(0);
+  transition:
+    transform 0.36s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.2s ease 0.06s,
+    visibility 0s linear 0s;
 }
 :global(.ticket-front):where(.scope, .scope *)::after {
   content: "";
@@ -775,5 +791,312 @@
 @media (max-width: 760px) {
   .updatesGrid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  :global(.maker-page):where(.scope, .scope *) {
+    padding-block: 10px 28px;
+  }
+
+  :global(.maker-back):where(.scope, .scope *) {
+    display: none;
+  }
+
+  :global(.maker-intro):where(.scope, .scope *) {
+    margin-top: 0;
+    gap: 14px;
+  }
+
+  :global(.maker-intro > div):where(.scope, .scope *) {
+    padding: 18px 16px 16px;
+    border-radius: 20px;
+  }
+
+  :global(.maker-intro h1):where(.scope, .scope *) {
+    font-size: clamp(28px, 8vw, 36px);
+    line-height: 1.06;
+    letter-spacing: -0.045em;
+    color: var(--text);
+    -webkit-text-stroke: 0;
+  }
+
+  :global(.maker-intro h1 span):where(.scope, .scope *) {
+    display: inline;
+    color: var(--green-dark);
+    -webkit-text-stroke: 0;
+  }
+
+  :global(:root[data-theme="dark"])
+    :global(.maker-intro h1 span):where(.scope, .scope *) {
+    color: var(--palette-lime);
+  }
+
+  :global(.maker-intro .maker-lead):where(.scope, .scope *) {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .description p {
+    width: auto;
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .description p:last-child {
+    padding-right: 78px;
+  }
+
+  .mascot {
+    right: -4px;
+    top: 0;
+    width: 74px;
+    height: 96px;
+  }
+
+  :global(.maker-links):where(.scope, .scope *) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  :global(.maker-links a):where(.scope, .scope *) {
+    width: 100%;
+    justify-content: center;
+    min-height: 42px;
+    padding: 8px 10px;
+    border-radius: var(--radius-control);
+    font-size: 12px;
+    text-align: center;
+  }
+
+  /* Compact Wallet-style Maker Pass Card */
+  :global(.maker-ticket):where(.scope, .scope *) {
+    border-radius: 20px;
+  }
+
+  :global(.ticket-topline):where(.scope, .scope *) {
+    padding: 14px 16px 0;
+  }
+
+  :global(.ticket-face):where(.scope, .scope *) {
+    padding: 16px 16px 14px;
+  }
+
+  :global(.ticket-front):where(.scope, .scope *)::after {
+    top: 14px;
+    right: 16px;
+    width: 52px;
+  }
+
+  :global(.ticket-front > svg):where(.scope, .scope *) {
+    width: 28px;
+    height: 28px;
+    padding: 8px;
+    margin-bottom: 12px;
+  }
+
+  :global(.ticket-label):where(.scope, .scope *) {
+    margin-bottom: 6px;
+  }
+
+  :global(.ticket-face strong):where(.scope, .scope *) {
+    font-size: 26px;
+  }
+
+  :global(.ticket-face > p):where(.scope, .scope *) {
+    margin: 6px 0 12px;
+    line-height: 1.5;
+  }
+
+  :global(.ticket-front > .ticket-intro):where(.scope, .scope *) {
+    margin-top: 14px;
+  }
+
+  :global(.ticket-stub):where(.scope, .scope *) {
+    padding: 14px 16px;
+  }
+
+  :global(.ticket-actions):where(.scope, .scope *) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  :global(.ticket-actions button):where(.scope, .scope *) {
+    width: 100%;
+    justify-content: center;
+    min-height: 40px;
+    font-size: 11px;
+  }
+
+  /* Principles as single native Inset-Grouped card */
+  :global(.maker-principles):where(.scope, .scope *) {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 16px;
+    border: 1px solid var(--outline);
+    border-radius: 20px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  :global(.maker-principles article):where(.scope, .scope *) {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 3px;
+    align-items: start;
+    padding: 14px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  :global(.maker-principles article + article):where(.scope, .scope *) {
+    border-top: 1px solid var(--border);
+  }
+
+  :global(.maker-principles article > span):where(.scope, .scope *) {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+
+  :global(.maker-principles h2):where(.scope, .scope *) {
+    grid-column: 2;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.25;
+  }
+
+  :global(.maker-principles p):where(.scope, .scope *) {
+    grid-column: 2;
+    font-size: 12.5px;
+    line-height: 1.48;
+  }
+
+  .privacyLink {
+    grid-column: 2;
+    margin-top: 6px;
+    font-size: 12.5px;
+  }
+
+  /* What's New as native Inset-Grouped app rows */
+  .updates {
+    margin-block: 16px;
+    padding: 14px;
+    border-radius: 20px;
+  }
+
+  .updatesHeader {
+    margin-block-end: 12px;
+  }
+
+  .updates h2 {
+    font-size: 18px;
+  }
+
+  .updatesGrid {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: 1px solid var(--outline);
+    border-radius: 16px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .updatesGrid li + li {
+    border-top: 1px solid var(--border);
+  }
+
+  .updateCard {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    column-gap: 12px;
+    row-gap: 2px;
+    align-items: center;
+    padding: 12px 13px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .updateCard:hover {
+    transform: none;
+  }
+
+  .updateCard:active {
+    background: var(--control-hover-bg);
+  }
+
+  .updateCardTop {
+    display: contents;
+  }
+
+  .updateIcon {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+  }
+
+  .updateArrow {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+
+  .updateName {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 14px;
+    line-height: 1.25;
+  }
+
+  .updateDesc {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 12px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    overflow: hidden;
+  }
+
+  /* Compact Contact card */
+  :global(.maker-contact):where(.scope, .scope *) {
+    margin-top: 0;
+    padding: 18px 16px;
+    gap: 12px;
+    border-radius: 20px;
+  }
+
+  :global(.maker-contact h2):where(.scope, .scope *) {
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+
+  :global(.maker-email):where(.scope, .scope *) {
+    font-size: 13.5px;
+  }
+
+  .contactButton {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+    border-radius: var(--radius-control);
+    font-size: 13px;
   }
 }

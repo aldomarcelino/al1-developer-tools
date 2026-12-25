@@ -494,3 +494,204 @@
     min-block-size: 56px;
   }
 }
+
+@media (max-width: 640px) {
+  .page {
+    padding-block: 8px 28px;
+    gap: 22px;
+  }
+
+  .back {
+    display: none;
+  }
+
+  .studioHero {
+    gap: 14px;
+    padding: 18px 15px 15px;
+    border-radius: 20px;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  .kicker {
+    padding: 4px 10px;
+    font-size: 11px;
+  }
+
+  .heroTitle {
+    max-inline-size: none;
+    margin-top: 10px;
+    font-size: clamp(28px, 8.2vw, 36px);
+    line-height: 1.04;
+    letter-spacing: -0.05em;
+  }
+
+  .heroLead {
+    margin-top: 8px;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .heroActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-block-start: 14px;
+  }
+
+  .primaryBtn,
+  .secondaryBtn {
+    width: 100%;
+    justify-content: center;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    min-block-size: 44px;
+    text-align: center;
+  }
+
+  .secondaryBtn {
+    background: color-mix(in srgb, var(--white) 48%, transparent);
+  }
+
+  .dockGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-radius: 14px;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  .dockItem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 6px;
+    min-block-size: 74px;
+    padding: 9px 6px;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  .dockIcon {
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: 9px;
+  }
+
+  .dockArrow {
+    display: none;
+  }
+
+  .sectionHead {
+    margin-bottom: 12px;
+  }
+
+  .sectionTitle {
+    font-size: 20px;
+    letter-spacing: -0.035em;
+  }
+
+  .bentoStack {
+    display: contents;
+  }
+
+  .bentoCard {
+    border-radius: 20px;
+  }
+
+  .bentoHeader {
+    padding: 14px 15px;
+  }
+
+  .bentoTopline {
+    margin-block-end: 8px;
+  }
+
+  .studioIcon {
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 10px;
+  }
+
+  .bentoTitle {
+    font-size: 18px;
+  }
+
+  .studioDescription {
+    font-size: 12.5px;
+    margin-top: 4px;
+  }
+
+  .toolGrid {
+    padding: 10px;
+    gap: 7px;
+  }
+
+  .toolTile {
+    min-block-size: 50px;
+    padding: 8px 10px;
+  }
+
+  .toolTile:active {
+    transform: scale(0.985);
+  }
+
+  .bentoCard[data-studio="visuals"] .featuredTool .toolTile {
+    min-block-size: 76px;
+  }
+
+  .recipesGrid {
+    display: flex;
+    gap: 12px;
+    padding: 2px 12px 6px;
+    margin-inline: -12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 12px;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .recipesGrid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .recipeCard {
+    flex: 0 0 86%;
+    scroll-snap-align: start;
+    padding: 16px;
+    border-radius: 18px;
+    gap: 12px;
+  }
+
+  .recipeCard h3 {
+    font-size: 15.5px;
+  }
+
+  .recipePill {
+    min-height: 38px;
+    padding: 5px 11px;
+  }
+
+  .other {
+    padding-top: 14px;
+    gap: 10px;
+  }
+
+  .otherLinks {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .otherLinks::-webkit-scrollbar {
+    display: none;
+  }
+
+  .otherLinkPill {
+    flex: none;
+    min-height: 40px;
+    white-space: nowrap;
+  }
+}

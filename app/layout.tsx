@@ -7,6 +7,7 @@ import { siteUrl, isIndexable } from "@/config/site";
 import { SiteStructuredData } from "@/components/cummon/structured-data";
 import { creator } from "@/config/creator";
 import { brand } from "@/config/brand";
+import { BRAND_COLORS } from "@/lib/brand-colors";
 import { getLocalizedMetadata } from "@/lib/i18n/metadata";
 import { getRequestMessages } from "@/lib/i18n/request";
 import { AppShell } from "@/components/layout/app-shell";
@@ -19,6 +20,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: BRAND_COLORS.surface },
+    { media: "(prefers-color-scheme: dark)", color: BRAND_COLORS.ink },
+  ],
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -70,7 +75,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script
           nonce={nonce}
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('al1-theme');var dark=t==='dark'||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(!dark)return;document.documentElement.dataset.theme='dark';var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content='dark';}catch(e){}})()`,
+            __html: `(function(){try{var t=localStorage.getItem('al1-theme');var dark=t==='dark'||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);var c=dark?'${BRAND_COLORS.ink}':'${BRAND_COLORS.surface}';var tm=document.querySelectorAll('meta[name="theme-color"]');if(tm.length){tm.forEach(function(n){n.removeAttribute('media');n.content=c;});}else{var el=document.createElement('meta');el.name='theme-color';el.content=c;document.head.appendChild(el);}if(!dark)return;document.documentElement.dataset.theme='dark';var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content='dark';}catch(e){}})()`,
           }}
         />
       </head>

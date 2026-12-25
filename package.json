@@ -30,6 +30,7 @@
     "test:analytics:e2e": "node scripts/analytics-consent-e2e.mjs",
     "check:colors": "node scripts/check-colors.mjs",
     "brand:generate": "node --experimental-strip-types scripts/generate-brand-assets.mjs",
+    "og:generate": "node --experimental-strip-types scripts/generate-tool-social-previews.mjs",
     "test:security": "node scripts/check-security.mjs",
     "build:companion": "node scripts/build-qa-extension.mjs",
     "build:qa-extension": "node scripts/build-qa-extension.mjs",
